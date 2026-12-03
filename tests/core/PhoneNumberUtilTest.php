@@ -544,6 +544,16 @@ class PhoneNumberUtilTest extends TestCase
         );
     }
 
+    public function testNormalizeDigitsWithTrailingNewline(): void
+    {
+        // The last character and the "\n" stay together as one character.
+        self::assertSame("12\n", PhoneNumberUtil::normalizeDigits("12\n", false));
+        self::assertSame("12\n", PhoneNumberUtil::normalizeDigits("12\n", true));
+        // Arabic-Indic digits "١٢".
+        self::assertSame('1', PhoneNumberUtil::normalizeDigits("\xD9\xA1\xD9\xA2\n", false));
+        self::assertSame("1\xD9\xA2\n", PhoneNumberUtil::normalizeDigits("\xD9\xA1\xD9\xA2\n", true));
+    }
+
     public function testNormaliseStripAlphaCharacters(): void
     {
         $inputNumber = '034-56&+a#234';
