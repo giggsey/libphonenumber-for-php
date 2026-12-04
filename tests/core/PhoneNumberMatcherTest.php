@@ -1016,6 +1016,41 @@ class PhoneNumberMatcherTest extends TestCase
         self::assertNull($iterable->current());
     }
 
+    public function testTimeStampsSuffixAndLargeInput(): void
+    {
+        // Timestamps with valid :[0-5]\d suffix are skipped, leaving only the phone number.
+        $text = '2014-01-02 08:00 and 2014-01-02 08:59 Call 415-666-7777';
+        $iterator = $this->phoneUtil->findNumbers($text, RegionCode::US);
+        $iterator->next();
+        $this->assertMatchProperties($iterator->current(), $text, '415-666-7777', RegionCode::US);
+        $iterator->next();
+        self::assertFalse($iterator->valid());
+
+        // End-of-input, short trailing suffixes (< 3 chars), and non-matching suffixes are not skipped.
+        $nonTimestampSuffixInputs = [
+            '2012-01-02 08',
+            '2012-01-02 08:',
+            '2012-01-02 08:0',
+            '2012-01-02 08:60',
+            '2012-01-02 08 PM',
+        ];
+        foreach ($nonTimestampSuffixInputs as $input) {
+            $iterator = $this->phoneUtil->findNumbers($input, RegionCode::US);
+            $iterator->next();
+            $this->assertMatchProperties($iterator->current(), $input, '2012-01-02 08', RegionCode::US);
+            $iterator->next();
+            self::assertFalse($iterator->valid());
+        }
+
+        // Large input with 20,000 repeated timestamps followed by a valid phone number.
+        $largeText = str_repeat('2014-01-02 08:00, ', 20000) . '415-666-7777';
+        $iterator = $this->phoneUtil->findNumbers($largeText, RegionCode::US, Leniency::VALID(), PHP_INT_MAX);
+        $iterator->next();
+        $this->assertMatchProperties($iterator->current(), 'large timestamp input', '415-666-7777', RegionCode::US);
+        $iterator->next();
+        self::assertFalse($iterator->valid());
+    }
+
     /**
      * Asserts that the expected match is non-null, and that the raw string and expected
      * proto buffer are set appropriately

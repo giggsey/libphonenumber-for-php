@@ -356,7 +356,7 @@ class PhoneNumberMatcher implements Iterator
         // Skip potential time-stamps.
         $timeStampMatcher = new Matcher(static::$timeStamps, $candidate);
         if ($timeStampMatcher->find()) {
-            $followingText = mb_substr($this->text, $offset + mb_strlen($candidate));
+            $followingText = mb_substr($this->text, $offset + mb_strlen($candidate), 3);
             $timeStampSuffixMatcher = new Matcher(static::$timeStampsSuffix, $followingText);
             if ($timeStampSuffixMatcher->lookingAt()) {
                 return null;
