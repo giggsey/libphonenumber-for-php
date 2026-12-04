@@ -73,11 +73,6 @@ class PhoneNumberUtil
     protected const RFC3966_PHONE_CONTEXT = ';phone-context=';
     protected const RFC3966_ISDN_SUBADDRESS = ';isub=';
     /**
-     * We use this pattern to check if the phone number has at least three letters in it - if so, then
-     * we treat it as a number where some phone-number digits are represented by letters.
-     */
-    protected const VALID_ALPHA_PHONE_PATTERN = '(?:.*?[A-Za-z]){3}.*';
-    /**
      * We accept alpha characters in phone numbers, ASCII only, upper and lower case.
      */
     protected const VALID_ALPHA = 'A-Za-z';
@@ -1375,7 +1370,7 @@ class PhoneNumberUtil
     /**
      * Checks whether the supplied string contains at least three ASCII letters.
      */
-    private function hasAtLeastThreeAlphaChars(string $number): bool
+    private static function hasAtLeastThreeAlphaChars(string $number): bool
     {
         $alphaCount = 0;
         $length = strlen($number);
@@ -1419,7 +1414,7 @@ class PhoneNumberUtil
 
         $this->maybeStripExtension($number);
 
-        return $this->hasAtLeastThreeAlphaChars($number);
+        return self::hasAtLeastThreeAlphaChars($number);
     }
 
     /**
@@ -2057,8 +2052,7 @@ class PhoneNumberUtil
      */
     public static function normalize(string $number): string
     {
-        $m = new Matcher(static::VALID_ALPHA_PHONE_PATTERN, $number);
-        if ($m->matches()) {
+        if (self::hasAtLeastThreeAlphaChars($number)) {
             return static::normalizeHelper($number, static::ALPHA_PHONE_MAPPINGS, true);
         }
 
