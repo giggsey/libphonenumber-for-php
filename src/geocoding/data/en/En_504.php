@@ -22,6 +22,7 @@ class En_504
         504261 => 'Choloma, Cortés',
         504268 => 'La Lima',
         504270 => 'Olancho',
+        504275 => 'El Paraíso',
         504287 => 'Choluteca',
         5042200 => 'Polo Paz',
         5042201 => 'Polo Paz',
