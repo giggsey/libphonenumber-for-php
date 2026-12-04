@@ -17,6 +17,7 @@ namespace libphonenumber\carrier\data\en;
 class En_222
 {
     public const DATA = [
+        2227 => 'Rimatel',
         22220 => 'Chinguitel',
         22221 => 'Chinguitel',
         22222 => 'Chinguitel',

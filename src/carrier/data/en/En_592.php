@@ -73,6 +73,8 @@ class En_592
         592742 => 'E-Networks',
         592750 => 'Digicel Guyana',
         592770 => 'E-Networks',
+        592778 => 'GTT',
+        592779 => 'GTT',
         592780 => 'GTT',
         592781 => 'E-Networks',
         592786 => 'Digicel Guyana',

@@ -80,9 +80,9 @@
     }
   },
   "scripts": {
-    "cs": "vendor/bin/php-cs-fixer fix",
-    "phpstan": "vendor/bin/phpstan",
-    "test": "vendor/bin/phpunit",
+    "cs": "@php vendor/bin/php-cs-fixer fix",
+    "phpstan": "@php vendor/bin/phpstan",
+    "test": "@php vendor/bin/phpunit",
     "metadata": "@php build/build.php build",
     "build": [
       "@metadata",

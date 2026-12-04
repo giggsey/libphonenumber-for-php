@@ -78,6 +78,27 @@ class PhoneNumberMatcherTest extends TestCase
         self::assertTrue(PhoneNumberMatcher::containsMoreThanOneSlashInNationalNumber($number, $candidate));
     }
 
+    public function testAllNumberGroupsRemainGroupedCountryCodeNotInCandidate(): void
+    {
+        // Constructed case: the country code source claims the candidate began with an explicit
+        // country calling code, but the literal digits of that code ("44") do not actually occur in
+        // the candidate text. Previously this desynced fromIndex (mb_strpos returns false, and
+        // (int) false plus the country code's length was used as a starting position instead of
+        // being treated as "not found"), which made a grouping match that should succeed
+        // incorrectly return false.
+        $number = new PhoneNumber();
+        $number->setCountryCode(44);
+        $number->setCountryCodeSource(CountryCodeSource::FROM_NUMBER_WITH_PLUS_SIGN);
+        $candidate = '020 7031 3000';
+        $formattedNumberGroups = ['020', '7031', '3000'];
+        self::assertTrue(PhoneNumberMatcher::allNumberGroupsRemainGrouped(
+            $this->phoneUtil,
+            $number,
+            $candidate,
+            $formattedNumberGroups
+        ));
+    }
+
     public function testContainsOnlyValidXCharsWithoutExtension(): void
     {
         // A number without an extension has an empty extension, so an x that is not followed by any
@@ -1014,6 +1035,41 @@ class PhoneNumberMatcherTest extends TestCase
         $iterable->next();
         self::assertFalse($iterable->valid());
         self::assertNull($iterable->current());
+    }
+
+    public function testTimeStampsSuffixAndLargeInput(): void
+    {
+        // Timestamps with valid :[0-5]\d suffix are skipped, leaving only the phone number.
+        $text = '2014-01-02 08:00 and 2014-01-02 08:59 Call 415-666-7777';
+        $iterator = $this->phoneUtil->findNumbers($text, RegionCode::US);
+        $iterator->next();
+        $this->assertMatchProperties($iterator->current(), $text, '415-666-7777', RegionCode::US);
+        $iterator->next();
+        self::assertFalse($iterator->valid());
+
+        // End-of-input, short trailing suffixes (< 3 chars), and non-matching suffixes are not skipped.
+        $nonTimestampSuffixInputs = [
+            '2012-01-02 08',
+            '2012-01-02 08:',
+            '2012-01-02 08:0',
+            '2012-01-02 08:60',
+            '2012-01-02 08 PM',
+        ];
+        foreach ($nonTimestampSuffixInputs as $input) {
+            $iterator = $this->phoneUtil->findNumbers($input, RegionCode::US);
+            $iterator->next();
+            $this->assertMatchProperties($iterator->current(), $input, '2012-01-02 08', RegionCode::US);
+            $iterator->next();
+            self::assertFalse($iterator->valid());
+        }
+
+        // Large input with 20,000 repeated timestamps followed by a valid phone number.
+        $largeText = str_repeat('2014-01-02 08:00, ', 20000) . '415-666-7777';
+        $iterator = $this->phoneUtil->findNumbers($largeText, RegionCode::US, Leniency::VALID(), PHP_INT_MAX);
+        $iterator->next();
+        $this->assertMatchProperties($iterator->current(), 'large timestamp input', '415-666-7777', RegionCode::US);
+        $iterator->next();
+        self::assertFalse($iterator->valid());
     }
 
     /**

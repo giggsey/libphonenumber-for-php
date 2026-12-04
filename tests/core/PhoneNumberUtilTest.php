@@ -576,6 +576,12 @@ class PhoneNumberUtilTest extends TestCase
         );
     }
 
+    public function testNormaliseLongNumericInputDoesNotThrow(): void
+    {
+        $longNumericInput = '+' . str_repeat('1', 5000);
+        self::assertSame(str_repeat('1', 5000), PhoneNumberUtil::normalize($longNumericInput));
+    }
+
     public function testFormatUSNumber(): void
     {
         self::assertEquals('650 253 0000', $this->phoneUtil->format(self::$usNumber, PhoneNumberFormat::NATIONAL));

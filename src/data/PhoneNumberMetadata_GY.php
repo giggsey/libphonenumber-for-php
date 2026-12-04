@@ -31,7 +31,7 @@ class PhoneNumberMetadata_GY extends PhoneMetadata
             ->setNationalNumberPattern('(?:[2-8]\d{3}|9008)\d{3}')
             ->setPossibleLength([7]);
         $this->mobile = (new PhoneNumberDesc())
-            ->setNationalNumberPattern('(?:6\d\d|7(?:[0-6]\d|70|8[016-9]))\d{4}')
+            ->setNationalNumberPattern('(?:6\d\d|7(?:[0-6]\d|7[089]|8[016-9]))\d{4}')
             ->setExampleNumber('6091234');
         $this->premiumRate = (new PhoneNumberDesc())
             ->setNationalNumberPattern('9008\d{3}')

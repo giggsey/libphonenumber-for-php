@@ -28,10 +28,10 @@ class PhoneNumberMetadata_MR extends PhoneMetadata
     public function __construct()
     {
         $this->generalDesc = (new PhoneNumberDesc())
-            ->setNationalNumberPattern('(?:[2-4]\d\d|800)\d{5}')
+            ->setNationalNumberPattern('800\d{5}|(?:[2-4]\d|77)\d{6}')
             ->setPossibleLength([8]);
         $this->mobile = (new PhoneNumberDesc())
-            ->setNationalNumberPattern('[2-4][0-46-9]\d{6}')
+            ->setNationalNumberPattern('(?:[2-4][0-46-9]|77)\d{6}')
             ->setExampleNumber('22123456');
         $this->premiumRate = PhoneNumberDesc::empty();
         $this->fixedLine = (new PhoneNumberDesc())
@@ -41,7 +41,7 @@ class PhoneNumberMetadata_MR extends PhoneMetadata
             (new NumberFormat())
                 ->setPattern('(\d{2})(\d{2})(\d{2})(\d{2})')
                 ->setFormat('$1 $2 $3 $4')
-                ->setLeadingDigitsPattern(['[2-48]'])
+                ->setLeadingDigitsPattern(['[2-478]'])
                 ->setNationalPrefixOptionalWhenFormatting(false),
         ];
         $this->tollFree = (new PhoneNumberDesc())

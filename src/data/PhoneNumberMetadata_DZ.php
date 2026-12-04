@@ -41,7 +41,7 @@ class PhoneNumberMetadata_DZ extends PhoneMetadata
             ->setExampleNumber('808123456')
             ->setPossibleLength([9]);
         $this->fixedLine = (new PhoneNumberDesc())
-            ->setNationalNumberPattern('9619\d{5}|(?:[1-3]\d|4[013-689])\d{6}')
+            ->setNationalNumberPattern('(?:[1-4]\d\d|9619)\d{5}')
             ->setExampleNumber('12345678');
         $this->numberFormat = [
             (new NumberFormat())

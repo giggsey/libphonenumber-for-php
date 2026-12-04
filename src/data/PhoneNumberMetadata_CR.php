@@ -23,7 +23,7 @@ class PhoneNumberMetadata_CR extends PhoneMetadata
     protected const ID = 'CR';
     protected const COUNTRY_CODE = 506;
 
-    protected ?string $nationalPrefixForParsing = '(19(?:0[0-2468]|1[09]|20|66|77|99))';
+    protected ?string $nationalPrefixForParsing = '(19(?:0[01589]|1[129]|20|5[45]|6[56]|75|88|99))';
     protected ?string $internationalPrefix = '00';
 
     public function __construct()
