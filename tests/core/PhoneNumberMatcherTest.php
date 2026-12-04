@@ -78,6 +78,27 @@ class PhoneNumberMatcherTest extends TestCase
         self::assertTrue(PhoneNumberMatcher::containsMoreThanOneSlashInNationalNumber($number, $candidate));
     }
 
+    public function testAllNumberGroupsRemainGroupedCountryCodeNotInCandidate(): void
+    {
+        // Constructed case: the country code source claims the candidate began with an explicit
+        // country calling code, but the literal digits of that code ("44") do not actually occur in
+        // the candidate text. Previously this desynced fromIndex (mb_strpos returns false, and
+        // (int) false plus the country code's length was used as a starting position instead of
+        // being treated as "not found"), which made a grouping match that should succeed
+        // incorrectly return false.
+        $number = new PhoneNumber();
+        $number->setCountryCode(44);
+        $number->setCountryCodeSource(CountryCodeSource::FROM_NUMBER_WITH_PLUS_SIGN);
+        $candidate = '020 7031 3000';
+        $formattedNumberGroups = ['020', '7031', '3000'];
+        self::assertTrue(PhoneNumberMatcher::allNumberGroupsRemainGrouped(
+            $this->phoneUtil,
+            $number,
+            $candidate,
+            $formattedNumberGroups
+        ));
+    }
+
     public function testContainsOnlyValidXCharsWithoutExtension(): void
     {
         // A number without an extension has an empty extension, so an x that is not followed by any

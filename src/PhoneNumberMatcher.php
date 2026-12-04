@@ -483,7 +483,10 @@ class PhoneNumberMatcher implements Iterator
         if ($number->getCountryCodeSource() !== CountryCodeSource::FROM_DEFAULT_COUNTRY) {
             // First skip the country code if the normalized candidate contained it.
             $countryCode = (string) $number->getCountryCode();
-            $fromIndex = (int) mb_strpos($normalizedCandidate, $countryCode) + mb_strlen($countryCode);
+            $countryCodeIndex = mb_strpos($normalizedCandidate, $countryCode);
+            if ($countryCodeIndex !== false) {
+                $fromIndex = $countryCodeIndex + mb_strlen($countryCode);
+            }
         }
 
         // Check each group of consecutive digits are not broken into separate groupings in the
