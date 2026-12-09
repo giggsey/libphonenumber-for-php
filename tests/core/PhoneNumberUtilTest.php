@@ -1579,6 +1579,18 @@ class PhoneNumberUtilTest extends TestCase
         );
     }
 
+    public function testFormatInOriginalFormatWithoutRawInput(): void
+    {
+        // The number keeps its country code source, but has no raw input.
+        $number1 = $this->phoneUtil->parseAndKeepRawInput('+442087654321', RegionCode::GB);
+        $number1->clearRawInput();
+        self::assertSame('+44 20 8765 4321', $this->phoneUtil->formatInOriginalFormat($number1, RegionCode::GB));
+
+        $number2 = $this->phoneUtil->parseAndKeepRawInput('02087654321', RegionCode::GB);
+        $number2->clearRawInput();
+        self::assertSame('20 8765 4321', $this->phoneUtil->formatInOriginalFormat($number2, RegionCode::GB));
+    }
+
     public function testIsPremiumRate(): void
     {
         self::assertEquals(PhoneNumberType::PREMIUM_RATE, $this->phoneUtil->getNumberType(self::$usPremium));
