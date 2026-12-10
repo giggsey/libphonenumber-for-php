@@ -26,6 +26,7 @@ class PhoneNumberToCarrierMapperTest extends TestCase
     private static PhoneNumber $UK_PAGER;
     private static PhoneNumber $US_FIXED_OR_MOBILE;
     private static PhoneNumber $NUMBER_WITH_INVALID_COUNTRY_CODE;
+    private static PhoneNumber $NANPA_NUMBER_WITH_NO_REGION;
     private static PhoneNumber $INTERNATIONAL_TOLL_FREE;
     protected PhoneNumberToCarrierMapper $carrierMapper;
 
@@ -72,6 +73,10 @@ class PhoneNumberToCarrierMapperTest extends TestCase
         self::$NUMBER_WITH_INVALID_COUNTRY_CODE = new PhoneNumber();
         self::$NUMBER_WITH_INVALID_COUNTRY_CODE->setCountryCode(999)->setNationalNumber('2423651234');
 
+        // Country code 1 is shared, and no region has area code 123.
+        self::$NANPA_NUMBER_WITH_NO_REGION = new PhoneNumber();
+        self::$NANPA_NUMBER_WITH_NO_REGION->setCountryCode(1)->setNationalNumber('1234567890');
+
         self::$INTERNATIONAL_TOLL_FREE = new PhoneNumber();
         self::$INTERNATIONAL_TOLL_FREE->setCountryCode(800)->setNationalNumber('12345678');
     }
@@ -97,6 +102,12 @@ class PhoneNumberToCarrierMapperTest extends TestCase
     {
         self::assertSame('Angolan carrier', $this->carrierMapper->getNameForNumber(self::$AO_MOBILE1, 'en'));
         self::assertSame('Angolan carrier', $this->carrierMapper->getSafeDisplayName(self::$AO_MOBILE1, 'en'));
+    }
+
+    public function testGetSafeDisplayNameForNumberWithNoRegion(): void
+    {
+        self::assertSame('', $this->carrierMapper->getSafeDisplayName(self::$NUMBER_WITH_INVALID_COUNTRY_CODE, 'en'));
+        self::assertSame('', $this->carrierMapper->getSafeDisplayName(self::$NANPA_NUMBER_WITH_NO_REGION, 'en'));
     }
 
     public function testGetNameForFixedLineNumber(): void

@@ -102,7 +102,8 @@ class PhoneNumberToCarrierMapper
      */
     public function getSafeDisplayName(PhoneNumber $number, string $languageCode): string
     {
-        if ($this->phoneUtil->isMobileNumberPortableRegion($this->phoneUtil->getRegionCodeForNumber($number))) {
+        $regionCode = $this->phoneUtil->getRegionCodeForNumber($number);
+        if ($regionCode === null || $this->phoneUtil->isMobileNumberPortableRegion($regionCode)) {
             return '';
         }
 
