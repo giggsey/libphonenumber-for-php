@@ -11,6 +11,8 @@ Returns an instance of `PhoneNumberMatcher`, which can be iterated over (returni
 
 It searches the input `$text` for phone numbers, using the `$defaultRegion`. There are also optional parameters to set the phone number `$leniency` (look in [`Leniency`](src/Leniency.php) for possible values), and the `$maxTries` to search for the phone number.
 
+Warning: $maxTries defaults to PHP_INT_MAX. You should reduce this value to an acceptable number for your use case to avoid performance issues.
+
 ```php
 $phoneNumberUtil = \libphonenumber\PhoneNumberUtil::getInstance();
 
