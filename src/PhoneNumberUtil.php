@@ -1617,7 +1617,7 @@ class PhoneNumberUtil
             if ($e->getErrorType() === NumberParseException::INVALID_COUNTRY_CODE && $matcher->lookingAt()) {
                 // Strip the plus-char, and try again.
                 $countryCode = $this->maybeExtractCountryCode(
-                    substr($nationalNumber, $matcher->end()),
+                    mb_substr($nationalNumber, $matcher->end()),
                     $regionMetadata,
                     $normalizedNationalNumber,
                     $keepRawInput,
@@ -1722,7 +1722,7 @@ class PhoneNumberUtil
 
         $phoneContextStart = $indexOfPhoneContext + strlen(static::RFC3966_PHONE_CONTEXT);
         // If phone-context parameter is empty
-        if ($phoneContextStart >= mb_strlen($numberToExtractFrom)) {
+        if ($phoneContextStart >= strlen($numberToExtractFrom)) {
             return '';
         }
 
@@ -2121,14 +2121,14 @@ class PhoneNumberUtil
             $matchEnd = $m->end();
             // Only strip this if the first digit after the match is not a 0, since country calling codes
             // cannot begin with 0.
-            $digitMatcher = new Matcher(static::CAPTURING_DIGIT_PATTERN, substr($number, $matchEnd));
+            $digitMatcher = new Matcher(static::CAPTURING_DIGIT_PATTERN, mb_substr($number, $matchEnd));
             if ($digitMatcher->find()) {
                 $normalizedGroup = static::normalizeDigitsOnly($digitMatcher->group(1));
                 if ($normalizedGroup === '0') {
                     return false;
                 }
             }
-            $number = substr($number, $matchEnd);
+            $number = mb_substr($number, $matchEnd);
             return true;
         }
         return false;
@@ -2168,9 +2168,8 @@ class PhoneNumberUtil
      */
     public function maybeStripNationalPrefixAndCarrierCode(string &$number, PhoneMetadata $metadata, string &$carrierCode): bool
     {
-        $numberLength = mb_strlen($number);
         $possibleNationalPrefix = $metadata->getNationalPrefixForParsing();
-        if ($numberLength === 0 || $possibleNationalPrefix === null || $possibleNationalPrefix === '') {
+        if ($number === '' || $possibleNationalPrefix === null || $possibleNationalPrefix === '') {
             // Early return for numbers of zero length.
             return false;
         }
@@ -2193,7 +2192,7 @@ class PhoneNumberUtil
                 // If the original number was viable, and the resultant number is not, we return.
                 if ($isViableOriginalNumber &&
                     !$this->matcherAPI->matchNationalNumber(
-                        substr($number, $prefixMatcher->end()),
+                        mb_substr($number, $prefixMatcher->end()),
                         $generalDesc,
                         false
                     )) {
@@ -2203,19 +2202,13 @@ class PhoneNumberUtil
                     $carrierCode .= $prefixMatcher->group(1);
                 }
 
-                $number = substr($number, $prefixMatcher->end());
+                $number = mb_substr($number, $prefixMatcher->end());
                 return true;
             }
 
             // Check that the resultant number is still viable. If not, return. Check this by copying
             // the string and making the transformation on the copy first.
-            $transformedNumber = $number;
-            $transformedNumber = substr_replace(
-                $transformedNumber,
-                $prefixMatcher->replaceFirst($transformRule),
-                0,
-                $numberLength
-            );
+            $transformedNumber = $prefixMatcher->replaceFirst($transformRule);
             if ($isViableOriginalNumber
                 && !$this->matcherAPI->matchNationalNumber($transformedNumber, $generalDesc, false)) {
                 return false;
@@ -2223,7 +2216,7 @@ class PhoneNumberUtil
             if ($numOfGroups > 1) {
                 $carrierCode .= $prefixMatcher->group(1);
             }
-            $number = substr_replace($number, $transformedNumber, 0, mb_strlen($number));
+            $number = $transformedNumber;
             return true;
         }
         return false;

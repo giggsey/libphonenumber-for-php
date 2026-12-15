@@ -1225,6 +1225,16 @@ class PhoneNumberMatcherTest extends TestCase
         return $this->phoneUtil->findNumbers($text, $defaultCountry, $leniency, PHP_INT_MAX);
     }
 
+    public function testFullwidthPlusDoesNotAbortFindNumbers(): void
+    {
+        $text = '＋011 650 253 0000 and (650) 253-0000';
+        $matches = [];
+        foreach ($this->phoneUtil->findNumbers($text, RegionCode::US) as $match) {
+            $matches[] = $match->rawString();
+        }
+        self::assertContains('(650) 253-0000', $matches);
+    }
+
     protected function hasNoMatches(PhoneNumberMatcher $match): bool
     {
         return !$match->valid();

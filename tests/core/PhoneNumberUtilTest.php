@@ -2538,6 +2538,26 @@ class PhoneNumberUtilTest extends TestCase
             $this->phoneUtil->maybeStripNationalPrefixAndCarrierCode($numberToStrip, $metadata, $carrierCode)
         );
         self::assertEquals($transformedNumber, $numberToStrip, 'Should transform the 031 to a 5315.');
+
+        // Multibyte national prefix without transform rule.
+        $metadata->setNationalPrefixTransformRule('');
+        $metadata->setNationalPrefixForParsing('é');
+        $numberToStrip = 'é356778';
+        $carrierCode = '';
+        self::assertTrue(
+            $this->phoneUtil->maybeStripNationalPrefixAndCarrierCode($numberToStrip, $metadata, $carrierCode)
+        );
+        self::assertEquals('356778', $numberToStrip);
+
+        // Multibyte national prefix with transform rule.
+        $metadata->setNationalPrefixTransformRule('5${1}5');
+        $metadata->setNationalPrefixForParsing('é(\\d{2})');
+        $numberToStrip = 'é31123';
+        $carrierCode = '';
+        self::assertTrue(
+            $this->phoneUtil->maybeStripNationalPrefixAndCarrierCode($numberToStrip, $metadata, $carrierCode)
+        );
+        self::assertEquals('5315123', $numberToStrip);
     }
 
     public function testMaybeStripInternationalPrefix(): void
@@ -3077,6 +3097,33 @@ class PhoneNumberUtilTest extends TestCase
                 . pack('H*', 'e1a090') . pack('H*', 'e1a090') . pack('H*', 'e1a090') . pack('H*', 'e1a090'),
                 RegionCode::US
             )
+        );
+    }
+
+    public function testParseFullwidthPlusAndMultibytePhoneContext(): void
+    {
+        // Fullwidth plus sign followed by an invalid country code + IDD should match ASCII plus behavior.
+        self::assertEquals(
+            $this->phoneUtil->parse('+011 650 253 0000', RegionCode::US),
+            $this->phoneUtil->parse('＋011 650 253 0000', RegionCode::US)
+        );
+
+        // Fullwidth plus sign followed by an invalid country code without IDD should throw NumberParseException.
+        try {
+            $this->phoneUtil->parse('＋000 650 253 0000', RegionCode::US);
+            self::fail('This should not parse without throwing NumberParseException.');
+        } catch (NumberParseException $e) {
+            self::assertEquals(
+                NumberParseException::INVALID_COUNTRY_CODE,
+                $e->getErrorType(),
+                'Wrong error type stored in exception.'
+            );
+        }
+
+        // RFC3966 phone-context preceded by multibyte characters should extract phone-context using byte length.
+        self::assertEquals(
+            self::$usNumber,
+            $this->phoneUtil->parse('tel:６５０２５３００００;phone-context=+1', RegionCode::US)
         );
     }
 
