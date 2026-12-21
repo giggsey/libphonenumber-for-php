@@ -8,4 +8,4 @@ declare(strict_types=1);
  * For more information, look at the phing tasks in build.xml
  * @internal
  */
-return '90544a34881c4411d12310afbb0da22a18d7dec5';
+return 'v9.0.46';

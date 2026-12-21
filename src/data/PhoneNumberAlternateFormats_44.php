@@ -35,7 +35,7 @@ class PhoneNumberAlternateFormats_44 extends PhoneMetadata
             (new NumberFormat())
                 ->setPattern('(\d{3})(\d{4})(\d{3})')
                 ->setFormat('$1 $2 $3')
-                ->setLeadingDigitsPattern(['1(?:1|[2-69]1)|20|[389]|7(?:[1-57-9]|624)'])
+                ->setLeadingDigitsPattern(['1(?:1|[2-69]1)|20|[389]|7(?:[1-57-9]|62[04])'])
                 ->setNationalPrefixOptionalWhenFormatting(false),
             (new NumberFormat())
                 ->setPattern('(\d{2})(\d{4})(\d{2})(\d{2})')
@@ -45,7 +45,7 @@ class PhoneNumberAlternateFormats_44 extends PhoneMetadata
             (new NumberFormat())
                 ->setPattern('(\d{4})(\d{3})(\d{3})')
                 ->setFormat('$1 $2 $3')
-                ->setLeadingDigitsPattern(['1(?:[2-69][02-9]|[78])|3|7(?:[1-57-9]|624)'])
+                ->setLeadingDigitsPattern(['1(?:[2-69][02-9]|[78])|3|7(?:[1-57-9]|62[04])'])
                 ->setNationalPrefixOptionalWhenFormatting(false),
             (new NumberFormat())
                 ->setPattern('(\d{3})(\d{3})(\d{3})')

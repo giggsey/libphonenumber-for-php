@@ -31,7 +31,7 @@ class PhoneNumberMetadata_AT extends PhoneMetadata
     public function __construct()
     {
         $this->generalDesc = (new PhoneNumberDesc())
-            ->setNationalNumberPattern('1\d{3,12}|2\d{6,12}|43(?:(?:0\d|5[02-9])\d{3,9}|2\d{4,5}|[3467]\d{4}|8\d{4,6}|9\d{4,7})|5\d{4,12}|8\d{7,12}|9\d{8,12}|(?:[367]\d|4[0-24-9])\d{4,11}')
+            ->setNationalNumberPattern('1\d{3,12}|2\d{6,12}|43(?:2\d{4,5}|[3467]\d{4}|5[02-9]\d{3,9}|8\d{4,6}|9\d{4,7})|5\d{4,12}|8\d{7,12}|9\d{8,12}|(?:[367]\d|4[0-24-9])\d{4,11}')
             ->setPossibleLengthLocalOnly([3])
             ->setPossibleLength([4, 5, 6, 7, 8, 9, 10, 11, 12, 13]);
         $this->mobile = (new PhoneNumberDesc())

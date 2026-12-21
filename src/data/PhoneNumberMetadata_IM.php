@@ -21,7 +21,6 @@ class PhoneNumberMetadata_IM extends PhoneMetadata
 {
     protected const ID = 'IM';
     protected const COUNTRY_CODE = 44;
-    protected const LEADING_DIGITS = '74576|(?:16|7[56])24';
     protected const NATIONAL_PREFIX = '0';
 
     protected ?string $nationalPrefixForParsing = '([25-8]\d{5})$|0|180020';
@@ -35,7 +34,7 @@ class PhoneNumberMetadata_IM extends PhoneMetadata
             ->setPossibleLengthLocalOnly([6])
             ->setPossibleLength([10]);
         $this->mobile = (new PhoneNumberDesc())
-            ->setNationalNumberPattern('76245[06]\d{4}|7(?:4576|[59]24\d|624[0-4689])\d{5}')
+            ->setNationalNumberPattern('76245[06]\d{4}|7(?:4576|[59]24\d|62(?:0\d|4[0-4689]))\d{5}')
             ->setExampleNumber('7924123456');
         $this->premiumRate = (new PhoneNumberDesc())
             ->setNationalNumberPattern('8(?:440[49]06|72299\d)\d{3}|(?:8(?:45|70)|90[0167])624\d{4}')
