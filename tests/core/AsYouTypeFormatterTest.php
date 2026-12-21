@@ -1213,4 +1213,38 @@ class AsYouTypeFormatterTest extends TestCase
         self::assertSame('+869881234', $formatter->inputDigit('4'));
         self::assertSame('+8698812345', $formatter->inputDigit('5'));
     }
+
+    public function testAYTFAndRememberPositionAfterLateIddExtraction(): void
+    {
+        $formatter = $this->phoneUtil->getAsYouTypeFormatter(RegionCode::CL);
+
+        // Matches CL's 11-digit domestic format before the 4-digit IDD "1230" is extracted.
+        self::assertSame('1', $formatter->inputDigit('1'));
+        self::assertSame('12', $formatter->inputDigit('2'));
+        self::assertSame('123', $formatter->inputDigit('3'));
+        self::assertSame('1230', $formatter->inputDigit('0'));
+        self::assertSame('1230 4', $formatter->inputDigit('4'));
+        self::assertSame('1230 49', $formatter->inputDigit('9'));
+        self::assertSame('1230 492', $formatter->inputDigit('2'));
+        self::assertSame('1230 492 0', $formatter->inputDigit('0'));
+        self::assertSame('1230 492 01', $formatter->inputDigit('1'));
+        self::assertSame('1230 492 012', $formatter->inputDigit('2'));
+        self::assertSame('1230 492 0123', $formatter->inputDigit('3'));
+        // Overflows the 11-digit domestic format.
+        self::assertSame('123049201234', $formatter->inputDigit('4'));
+        // Extracts IDD "1230" and DE country code "49", matching DE's single variable-length format
+        // immediately without populating formattingTemplate.
+        self::assertSame('1230 49 201 2345', $formatter->inputDigitAndRememberPosition('5'));
+        self::assertSame(16, $formatter->getRememberedPosition());
+        // Subsequent digits must keep formatting enabled and preserve the adjusted remembered position.
+        self::assertSame('1230 49 201 23456', $formatter->inputDigitAndRememberPosition('6'));
+        self::assertSame(17, $formatter->getRememberedPosition());
+        self::assertSame('1230 49 201 234567', $formatter->inputDigit('7'));
+        self::assertSame(17, $formatter->getRememberedPosition());
+        self::assertSame('1230 49 201 2345678', $formatter->inputDigit('8'));
+        self::assertSame('1230 49 201 23456789', $formatter->inputDigit('9'));
+        // Exceeds DE's 11-digit maximum format length; reverts to unformatted input and raw index.
+        self::assertSame('123049201234567890', $formatter->inputDigit('0'));
+        self::assertSame(14, $formatter->getRememberedPosition());
+    }
 }
