@@ -221,6 +221,7 @@ class En_44
         447586 => 'Vodafone',
         447587 => 'Vodafone',
         447588 => 'Three',
+        447620 => 'Manx Telecom',
         447624 => 'Manx Telecom',
         447717 => 'Vodafone',
         447720 => 'O2',

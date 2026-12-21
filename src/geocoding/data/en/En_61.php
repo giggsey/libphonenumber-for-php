@@ -52335,7 +52335,7 @@ class En_61
         617459975 => 'Glenhope',
         617459976 => 'Goombi',
         617459977 => 'Goombungee',
-        617459978 => 'Goondiwindi',
+        617459978 => 'Toowoomba',
         617459979 => 'Greenmount',
         617459980 => 'Guluguba',
         617459981 => 'Haddon',

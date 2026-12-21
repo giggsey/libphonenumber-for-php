@@ -32,7 +32,7 @@ class PhoneNumberMetadata_TW extends PhoneMetadata
     public function __construct()
     {
         $this->generalDesc = (new PhoneNumberDesc())
-            ->setNationalNumberPattern('[2-689]\d{8}|7\d{9,10}|[2-8]\d{7}|2\d{6}')
+            ->setNationalNumberPattern('(?:00801|[2-689]\d\d)\d{6}|7\d{9,10}|[2-8]\d{7}|2\d{6}')
             ->setPossibleLength([7, 8, 9, 10, 11]);
         $this->mobile = (new PhoneNumberDesc())
             ->setNationalNumberPattern('(?:40001[0-2]|9[0-8]\d{4})\d{3}')
@@ -95,11 +95,16 @@ class PhoneNumberMetadata_TW extends PhoneMetadata
                 ->setLeadingDigitsPattern(['7'])
                 ->setNationalPrefixFormattingRule('0$1')
                 ->setNationalPrefixOptionalWhenFormatting(false),
+            (new NumberFormat())
+                ->setPattern('(\d{5})(\d{2})(\d{4})')
+                ->setFormat('$1 $2 $3')
+                ->setLeadingDigitsPattern(['0'])
+                ->setNationalPrefixOptionalWhenFormatting(false),
         ];
         $this->tollFree = (new PhoneNumberDesc())
-            ->setNationalNumberPattern('80[0-79]\d{6}|800\d{5}')
+            ->setNationalNumberPattern('(?:00801|80[0-79])\d{6}|800\d{5}')
             ->setExampleNumber('800123456')
-            ->setPossibleLength([8, 9]);
+            ->setPossibleLength([8, 9, 11]);
         $this->sharedCost = PhoneNumberDesc::empty();
         $this->personalNumber = (new PhoneNumberDesc())
             ->setNationalNumberPattern('99\d{7}')
@@ -115,6 +120,58 @@ class PhoneNumberMetadata_TW extends PhoneMetadata
             ->setExampleNumber('500123456')
             ->setPossibleLength([9]);
         $this->voicemail = PhoneNumberDesc::empty();
-        $this->noInternationalDialling = PhoneNumberDesc::empty();
+        $this->noInternationalDialling = (new PhoneNumberDesc())
+            ->setNationalNumberPattern('00801\d{6}')
+            ->setPossibleLength([11]);
+        $this->intlNumberFormat = [
+            (new NumberFormat())
+                ->setPattern('(\d{2})(\d)(\d{4})')
+                ->setFormat('$1 $2 $3')
+                ->setLeadingDigitsPattern(['202'])
+                ->setNationalPrefixFormattingRule('0$1')
+                ->setNationalPrefixOptionalWhenFormatting(false),
+            (new NumberFormat())
+                ->setPattern('(\d{3})(\d{5})')
+                ->setFormat('$1 $2')
+                ->setLeadingDigitsPattern(['826'])
+                ->setNationalPrefixFormattingRule('0$1')
+                ->setNationalPrefixOptionalWhenFormatting(false),
+            (new NumberFormat())
+                ->setPattern('(\d{3})(\d{2})(\d{3})')
+                ->setFormat('$1 $2 $3')
+                ->setLeadingDigitsPattern(['83'])
+                ->setNationalPrefixFormattingRule('0$1')
+                ->setNationalPrefixOptionalWhenFormatting(false),
+            (new NumberFormat())
+                ->setPattern('(\d{2})(\d{2})(\d{4})')
+                ->setFormat('$1 $2 $3')
+                ->setLeadingDigitsPattern(['82'])
+                ->setNationalPrefixFormattingRule('0$1')
+                ->setNationalPrefixOptionalWhenFormatting(false),
+            (new NumberFormat())
+                ->setPattern('(\d{2})(\d{3})(\d{3,4})')
+                ->setFormat('$1 $2 $3')
+                ->setLeadingDigitsPattern(['[25]0|37|49|8[09]'])
+                ->setNationalPrefixFormattingRule('0$1')
+                ->setNationalPrefixOptionalWhenFormatting(false),
+            (new NumberFormat())
+                ->setPattern('(\d)(\d{3,4})(\d{4})')
+                ->setFormat('$1 $2 $3')
+                ->setLeadingDigitsPattern(['[23568]|4(?:0[02-48]|[1-478])|7[1-9]', '[23568]|4(?:0[2-48]|[1-478])|(?:400|7)[1-9]'])
+                ->setNationalPrefixFormattingRule('0$1')
+                ->setNationalPrefixOptionalWhenFormatting(false),
+            (new NumberFormat())
+                ->setPattern('(\d{3})(\d{3})(\d{3})')
+                ->setFormat('$1 $2 $3')
+                ->setLeadingDigitsPattern(['[49]'])
+                ->setNationalPrefixFormattingRule('0$1')
+                ->setNationalPrefixOptionalWhenFormatting(false),
+            (new NumberFormat())
+                ->setPattern('(\d{2})(\d{4})(\d{4,5})')
+                ->setFormat('$1 $2 $3')
+                ->setLeadingDigitsPattern(['7'])
+                ->setNationalPrefixFormattingRule('0$1')
+                ->setNationalPrefixOptionalWhenFormatting(false),
+        ];
     }
 }

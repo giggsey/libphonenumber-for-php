@@ -42,9 +42,14 @@ class PhoneNumberMetadata_MC extends PhoneMetadata
             ->setPossibleLength([8]);
         $this->numberFormat = [
             (new NumberFormat())
+                ->setPattern('(\d{2})(\d{2})(\d{2})(\d{2})')
+                ->setFormat('$1 $2 $3 $4')
+                ->setLeadingDigitsPattern(['80'])
+                ->setNationalPrefixOptionalWhenFormatting(false),
+            (new NumberFormat())
                 ->setPattern('(\d{3})(\d{3})(\d{2})')
                 ->setFormat('$1 $2 $3')
-                ->setLeadingDigitsPattern(['87'])
+                ->setLeadingDigitsPattern(['8'])
                 ->setNationalPrefixOptionalWhenFormatting(false),
             (new NumberFormat())
                 ->setPattern('(\d{2})(\d{3})(\d{3})')
@@ -55,7 +60,7 @@ class PhoneNumberMetadata_MC extends PhoneMetadata
             (new NumberFormat())
                 ->setPattern('(\d{2})(\d{2})(\d{2})(\d{2})')
                 ->setFormat('$1 $2 $3 $4')
-                ->setLeadingDigitsPattern(['[389]'])
+                ->setLeadingDigitsPattern(['[39]'])
                 ->setNationalPrefixOptionalWhenFormatting(false),
             (new NumberFormat())
                 ->setPattern('(\d)(\d{2})(\d{2})(\d{2})(\d{2})')
@@ -87,7 +92,7 @@ class PhoneNumberMetadata_MC extends PhoneMetadata
             (new NumberFormat())
                 ->setPattern('(\d{2})(\d{2})(\d{2})(\d{2})')
                 ->setFormat('$1 $2 $3 $4')
-                ->setLeadingDigitsPattern(['[389]'])
+                ->setLeadingDigitsPattern(['[39]'])
                 ->setNationalPrefixOptionalWhenFormatting(false),
             (new NumberFormat())
                 ->setPattern('(\d)(\d{2})(\d{2})(\d{2})(\d{2})')

@@ -41,7 +41,7 @@ class PhoneNumberMetadata_GP extends PhoneMetadata
             ->setNationalNumberPattern('8[129]\d{7}')
             ->setExampleNumber('810123456');
         $this->fixedLine = (new PhoneNumberDesc())
-            ->setNationalNumberPattern('(?:59(?:0(?:0[1-68]|[14][0-24-9]|2[0-68]|3[1-9]|5[3-579]|[68][0-689]|7[08]|9\d)|87\d)|80[6-9]\d\d)\d{4}')
+            ->setNationalNumberPattern('(?:59(?:0(?:[0-589]\d|6[0-689]|7[07-9])|87\d)|80[6-9]\d\d)\d{4}')
             ->setExampleNumber('590201234');
         $this->numberFormat = [
             (new NumberFormat())

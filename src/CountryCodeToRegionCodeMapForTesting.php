@@ -35,6 +35,7 @@ class CountryCodeToRegionCodeMapForTesting
         52 => ['MX'],
         54 => ['AR'],
         55 => ['BR'],
+        56 => ['CL'],
         57 => ['CO'],
         61 => ['AU', 'CC', 'CX'],
         64 => ['NZ'],

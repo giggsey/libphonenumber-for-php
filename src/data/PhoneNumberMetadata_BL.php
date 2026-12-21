@@ -39,7 +39,7 @@ class PhoneNumberMetadata_BL extends PhoneMetadata
             ->setNationalNumberPattern('8[129]\d{7}')
             ->setExampleNumber('810123456');
         $this->fixedLine = (new PhoneNumberDesc())
-            ->setNationalNumberPattern('(?:59(?:0(?:2[7-9]|3[3-7]|5[12]|87)|87\d)|80[6-9]\d\d)\d{4}')
+            ->setNationalNumberPattern('(?:59(?:0(?:[0-589]\d|6[0-689]|7[07-9])|87\d)|80[6-9]\d\d)\d{4}')
             ->setExampleNumber('590271234');
         $this->tollFree = (new PhoneNumberDesc())
             ->setNationalNumberPattern('80[0-5]\d{6}')

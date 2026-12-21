@@ -740,9 +740,11 @@ class AsYouTypeFormatter
             return mb_substr($this->formattingTemplate, 0, $this->lastMatchPosition + 1);
         }
 
-        if (count($this->possibleFormats) === 1) {
+        if (count($this->possibleFormats) === 1 && $this->formattingTemplate !== '') {
             // More digits are entered than we could handle, and there are no other valid patterns to
-            // try.
+            // try. When formattingTemplate is empty (e.g. after extracting a prefix and returning
+            // early on an exact match), leave ableToFormat true so the caller can match or build a
+            // template for the remaining pattern.
             $this->ableToFormat = false;
         } // else, we just reset the formatting pattern.
         $this->currentFormattingPattern = '';
