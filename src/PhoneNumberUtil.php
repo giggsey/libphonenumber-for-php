@@ -2837,7 +2837,7 @@ class PhoneNumberUtil
                 }
                 // Otherwise, we check if the original number was entered with a national prefix.
                 if ($this->rawInputContainsNationalPrefix(
-                    $number->getRawInput(),
+                    $number->getRawInput() ?? '',
                     $nationalPrefix,
                     $regionCode
                 )
@@ -2879,7 +2879,7 @@ class PhoneNumberUtil
                 $formattedNumber = $this->formatByPattern($number, PhoneNumberFormat::NATIONAL, $numberFormats);
                 break;
         }
-        $rawInput = $number->getRawInput();
+        $rawInput = $number->getRawInput() ?? '';
         // If no digit is inserted/removed/modified as a result of our formatting, we return the
         // formatted phone number; otherwise we return the raw input the user entered.
         if ($rawInput !== '') {
