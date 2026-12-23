@@ -12,7 +12,9 @@ use libphonenumber\PhoneNumberUtil;
 use libphonenumber\prefixmapper\PrefixFileReader;
 
 use function count;
+use function str_replace;
 use function strlen;
+use function strtolower;
 use function substr;
 
 /**
@@ -21,6 +23,16 @@ use function substr;
  */
 class PhoneNumberOfflineGeocoder
 {
+    /**
+     * Chinese locales that use the Traditional script without naming it. MappingFileProvider uses the
+     * zh_Hant files for the same regions.
+     */
+    private const TRADITIONAL_CHINESE_LOCALES = [
+        'zh-tw' => 'zh-Hant-TW',
+        'zh-hk' => 'zh-Hant-HK',
+        'zh-mo' => 'zh-Hant-MO',
+    ];
+
     protected static ?PhoneNumberOfflineGeocoder $instance;
     protected PhoneNumberUtil $phoneUtil;
     protected PrefixFileReader $prefixFileReader;
@@ -121,6 +133,9 @@ class PhoneNumberOfflineGeocoder
         if ($regionCode === 'ZZ' || $regionCode === PhoneNumberUtil::REGION_CODE_FOR_NON_GEO_ENTITY) {
             return '';
         }
+
+        // Without the script, the names would come from the Simplified Chinese data.
+        $locale = self::TRADITIONAL_CHINESE_LOCALES[strtolower(str_replace('_', '-', $locale))] ?? $locale;
 
         return Locale::getDisplayRegion(
             '-' . $regionCode,

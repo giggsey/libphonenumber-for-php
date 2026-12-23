@@ -102,6 +102,20 @@ class PhoneNumberOfflineGeocoderTest extends TestCase
         self::assertSame('', $this->geocoder->getDescriptionForNumber(self::$internationalTollFree, 'en_US'));
     }
 
+    public function testGetDescriptionForNumberWithTraditionalChineseCountryName(): void
+    {
+        foreach (['zh_TW', 'zh-TW', 'zh-tw', 'zh_HK', 'zh_MO', 'zh_Hant', 'zh_Hant_TW'] as $locale) {
+            self::assertSame('美國', $this->geocoder->getDescriptionForNumber(self::$US_Number1, $locale), $locale);
+            // The user is in another region, so only the country name is returned.
+            self::assertSame('美國', $this->geocoder->getDescriptionForNumber(self::$US_Number2, $locale, 'IT'), $locale);
+        }
+
+        foreach (['zh', 'zh_CN', 'zh_SG', 'zh_Hans', 'zh_Hans_HK'] as $locale) {
+            self::assertSame('美国', $this->geocoder->getDescriptionForNumber(self::$US_Number1, $locale), $locale);
+            self::assertSame('美国', $this->geocoder->getDescriptionForNumber(self::$US_Number2, $locale, 'IT'), $locale);
+        }
+    }
+
     public function testGetDescriptionForNumberWithMissingPrefix(): void
     {
         // Test that the name of the country is returned when the number passed in is valid but not
