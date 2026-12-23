@@ -677,11 +677,17 @@ class PhoneNumberUtil
     protected static function normalizeHelper($number, array $normalizationReplacements, $removeNonMatches)
     {
         $normalizedNumber = '';
-        $strLength = mb_strlen($number, 'UTF-8');
-        for ($i = 0; $i < $strLength; $i++) {
-            $character = mb_substr($number, $i, 1, 'UTF-8');
-            if (isset($normalizationReplacements[mb_strtoupper($character, 'UTF-8')])) {
-                $normalizedNumber .= $normalizationReplacements[mb_strtoupper($character, 'UTF-8')];
+        // Split the string once. Taking each character with mb_substr() walks the string from the
+        // start every time, which takes quadratic time for a long string. Replace malformed UTF-8
+        // with "?" first.
+        $number = (string) $number;
+        if (preg_match('//u', $number) !== 1) {
+            $number = mb_scrub($number, 'UTF-8');
+        }
+        foreach (mb_str_split($number, 1, 'UTF-8') as $character) {
+            $upperCaseCharacter = mb_strtoupper($character, 'UTF-8');
+            if (isset($normalizationReplacements[$upperCaseCharacter])) {
+                $normalizedNumber .= $normalizationReplacements[$upperCaseCharacter];
             } elseif (!$removeNonMatches) {
                 $normalizedNumber .= $character;
             }

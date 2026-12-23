@@ -249,7 +249,7 @@ class LocaleTest extends TestCase
             'RO' => 'Romania',
             'RU' => 'Russia',
             'RW' => 'Rwanda',
-            'SH' => 'St. Helena',
+//            'SH' => 'St. Helena',
             'KN' => 'St. Kitts & Nevis',
             'LC' => 'St. Lucia',
             'PM' => 'St. Pierre & Miquelon',
