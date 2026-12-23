@@ -2,6 +2,7 @@
 
 namespace libphonenumber\Tests\core;
 
+use libphonenumber\Matcher;
 use libphonenumber\MatcherAPIInterface;
 use libphonenumber\PhoneNumberDesc;
 use libphonenumber\RegexBasedMatcher;
@@ -12,6 +13,51 @@ class MatcherTest extends TestCase
     public function testRegexBasedMatcher()
     {
         $this->checkMatcherBehavesAsExpected(RegexBasedMatcher::create());
+    }
+
+    public function testFindReportsCharacterAndByteOffsets()
+    {
+        // é and ß are two bytes each.
+        $matcher = new Matcher('\\d+', 'é1ß22');
+
+        $this->assertTrue($matcher->find());
+        $this->assertSame('1', $matcher->group());
+        $this->assertSame([1, 2], [$matcher->start(), $matcher->end()]);
+        $this->assertSame([2, 3], [$matcher->startByteOffset(), $matcher->endByteOffset()]);
+
+        // A search can start at a character offset, or at a byte offset, in any order.
+        $this->assertTrue($matcher->find(3));
+        $this->assertSame('22', $matcher->group());
+        $this->assertSame([3, 5], [$matcher->start(), $matcher->end()]);
+        $this->assertSame([5, 7], [$matcher->startByteOffset(), $matcher->endByteOffset()]);
+        $this->assertTrue($matcher->findFromByteOffset(2));
+        $this->assertSame([1, 2], [$matcher->start(), $matcher->end()]);
+        $this->assertTrue($matcher->findFromByteOffset(5));
+        $this->assertSame([3, 5], [$matcher->start(), $matcher->end()]);
+        $this->assertFalse($matcher->find(5));
+        $this->assertFalse($matcher->find(50));
+    }
+
+    public function testGroupThatDidNotTakePartHasNoOffsets()
+    {
+        $matcher = new Matcher('(a)|(b)', 'éb');
+
+        $this->assertTrue($matcher->find());
+        $this->assertSame([-1, -1], [$matcher->start(1), $matcher->end(1)]);
+        $this->assertSame('b', $matcher->group(2));
+        $this->assertSame([1, 2], [$matcher->start(2), $matcher->end(2)]);
+    }
+
+    public function testResetStartsAgainWithTheNewSubject()
+    {
+        $matcher = new Matcher('\\d+', '123');
+        $this->assertTrue($matcher->find());
+
+        $matcher->reset('éé9');
+        $this->assertNull($matcher->group());
+        $this->assertTrue($matcher->find());
+        $this->assertSame('9', $matcher->group());
+        $this->assertSame([2, 3], [$matcher->start(), $matcher->end()]);
     }
 
     private function checkMatcherBehavesAsExpected(MatcherAPIInterface $matcher)

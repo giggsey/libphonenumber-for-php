@@ -1116,6 +1116,111 @@ class PhoneNumberMatcherTest extends TestCase
         }
     }
 
+    public function testOffsetsAreCharacterOffsetsInMultibyteText()
+    {
+        // The text is searched by byte, but the matches have to report character offsets.
+        $text = 'é😀中 (650) 253-0000 ß +1 650-253-0000';
+
+        $this->assertSame(
+            [[4, 18, '(650) 253-0000'], [21, 36, '+1 650-253-0000']],
+            $this->findRanges($text, Leniency::VALID())
+        );
+        $this->assertSame('(650) 253-0000', \mb_substr($text, 4, 14));
+        $this->assertSame('+1 650-253-0000', \mb_substr($text, 21, 15));
+    }
+
+    public function dataMultibyteNeighbours()
+    {
+        return [
+            // 2 byte, 3 byte and 4 byte characters before and after a number.
+            'Latin letter (2 bytes) before' => ['éé6502530000', [], [[2, 12, '6502530000']]],
+            'CJK character (3 bytes) before' => ['中6502530000', [[1, 11, '6502530000']], [[1, 11, '6502530000']]],
+            'Currency symbol (3 bytes) before' => ['€6502530000', [], [[1, 11, '6502530000']]],
+            'Emoji (4 bytes) before' => ['😀6502530000', [[1, 11, '6502530000']], [[1, 11, '6502530000']]],
+            'Latin letter (2 bytes) after' => ['6502530000é', [], [[0, 10, '6502530000']]],
+            'Latin letter (2 bytes) and more after' => ['6502530000é€', [], [[0, 10, '6502530000']]],
+            'CJK character (3 bytes) after' => ['6502530000中', [[0, 10, '6502530000']], [[0, 10, '6502530000']]],
+            'Currency symbol (3 bytes) after' => ['6502530000€', [], [[0, 10, '6502530000']]],
+            'Emoji (4 bytes) after' => ['6502530000😀', [[0, 10, '6502530000']], [[0, 10, '6502530000']]],
+            'Latin letter (2 bytes) and space before' => ['a é 6502530000', [[4, 14, '6502530000']], [[4, 14, '6502530000']]],
+        ];
+    }
+
+    /**
+     * @dataProvider dataMultibyteNeighbours
+     */
+    public function testCharactersNextToTheCandidateAreChecked($text, $expectedValid, $expectedPossible)
+    {
+        $this->assertSame($expectedValid, $this->findRanges($text, Leniency::VALID()));
+        $this->assertSame($expectedPossible, $this->findRanges($text, Leniency::POSSIBLE()));
+    }
+
+    public function testMalformedUtf8DoesNotHideNumbers()
+    {
+        // Each malformed sequence counts as one character, "?". It must not stop the search.
+        $this->assertSame(
+            [[1, 15, '(650) 253-0000']],
+            $this->findRanges("\xFF(650) 253-0000", Leniency::VALID())
+        );
+        $this->assertSame(
+            [[3, 17, '(650) 253-0000']],
+            $this->findRanges("x\xE4\xB8 (650) 253-0000 \x80", Leniency::VALID())
+        );
+    }
+
+    public function testConvertAlphaCharactersKeepsMultibyteAndCleansMalformedUtf8()
+    {
+        $this->assertSame('1-800-3569377? é', PhoneNumberUtil::convertAlphaCharactersInNumber("1-800-FLOWERS\xFF é"));
+    }
+
+    /**
+     * Finding the numbers in a text must take time in proportion to the length of the text.
+     * A text of many short candidates that are not phone numbers used to take quadratic time,
+     * because every candidate copied and walked the rest of the text.
+     */
+    public function testFindingNumbersInALongTextTakesLinearTime()
+    {
+        $time = function ($kilobytes) {
+            $text = \str_repeat('(1', $kilobytes * 512);
+            $start = \hrtime(true);
+            $this->assertSame([], $this->findRanges($text, Leniency::VALID()));
+
+            return (\hrtime(true) - $start) / 1e6;
+        };
+
+        // Four times as much text should take about four times as long. Quadratic time takes about
+        // sixteen times as long, so the limit leaves room for a noisy machine.
+        $small = \min($time(40), $time(40));
+        $large = \min($time(160), $time(160));
+
+        $this->assertLessThan(9.0, $large / $small, \sprintf('40 KB took %.0f ms, 160 KB took %.0f ms', $small, $large));
+    }
+
+    public function testLongTextWithManyNumbers()
+    {
+        $sentence = 'Call (650) 253-0000 today. é ';
+        $expected = [];
+        for ($i = 0; $i < 2000; $i++) {
+            $start = \mb_strlen($sentence) * $i + 5;
+            $expected[] = [$start, $start + 14, '(650) 253-0000'];
+        }
+
+        $this->assertSame($expected, $this->findRanges(\str_repeat($sentence, 2000), Leniency::VALID()));
+    }
+
+    /**
+     * @return array The start, end and text of each number found
+     */
+    private function findRanges($text, Leniency\AbstractLeniency $leniency)
+    {
+        $found = [];
+        foreach ($this->phoneUtil->findNumbers($text, RegionCode::US, $leniency, PHP_INT_MAX) as $match) {
+            $found[] = [$match->start(), $match->end(), $match->rawString()];
+        }
+
+        return $found;
+    }
+
     protected function ensureTermination($text, $defaultCountry, Leniency\AbstractLeniency $leniency)
     {
         $textLength = \mb_strlen($text);

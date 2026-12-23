@@ -24,11 +24,39 @@ class Matcher
     protected $subject = '';
 
     /**
+     * The subject as it is searched: the same string, unless it is not valid UTF-8.
+     *
+     * @var string|null
+     */
+    private $searchSubject;
+
+    /**
+     * The groups of the last successful match, as [string, byte offset] pairs.
+     *
      * @var array
      */
     protected $groups = [];
 
+    /**
+     * Where the next find() starts, as a character offset into the subject.
+     *
+     * @var int
+     */
     private $searchIndex = 0;
+
+    /**
+     * A known position in the subject, as a byte offset and the character offset that goes with it.
+     * Converting between the two starts here, so a caller that moves through the subject from
+     * start to end does not walk it from the beginning for every conversion.
+     *
+     * @var int
+     */
+    private $knownByteOffset = 0;
+
+    /**
+     * @var int
+     */
+    private $knownCharOffset = 0;
 
     /**
      * @param string $pattern
@@ -40,7 +68,12 @@ class Matcher
         $this->subject = (string) $subject;
     }
 
-    protected function doMatch($type = 'find', $offset = 0)
+    /**
+     * @param string $type
+     * @param int $byteOffset Where to start searching, as a byte offset into the subject
+     * @return bool
+     */
+    protected function doMatch($type = 'find', $byteOffset = 0)
     {
         $final_pattern = '(?:' . $this->pattern . ')';
         switch ($type) {
@@ -57,23 +90,13 @@ class Matcher
         }
         $final_pattern = '/' . $final_pattern . '/ui';
 
-        $search = mb_substr($this->subject, $offset);
-
-        $result = preg_match($final_pattern, $search, $groups, PREG_OFFSET_CAPTURE);
+        // Search from the offset instead of copying the rest of the subject: the copy makes a loop
+        // of find() calls over a long subject take quadratic time.
+        $result = preg_match($final_pattern, $this->searchSubject(), $groups, PREG_OFFSET_CAPTURE, $byteOffset);
 
         if ($result === 1) {
-            // Expand $groups into $this->groups, but being multi-byte aware
-
-            $positions = [];
-
-            foreach ($groups as $group) {
-                $positions[] = [
-                    $group[0],
-                    $offset + mb_strlen(substr($search, 0, $group[1])),
-                ];
-            }
-
-            $this->groups = $positions;
+            // The offsets are in bytes. start() and end() convert them to characters when asked.
+            $this->groups = $groups;
         }
 
         return ($result === 1);
@@ -96,6 +119,7 @@ class Matcher
     }
 
     /**
+     * @param int|null $offset Where to start searching, as a character offset
      * @return bool
      */
     public function find($offset = null)
@@ -106,7 +130,19 @@ class Matcher
 
         // Increment search index for the next time we call this
         $this->searchIndex++;
-        return $this->doMatch('find', $offset);
+        return $this->findFromByteOffset($this->charToByteOffset($offset));
+    }
+
+    /**
+     * The same as find(), but with the start of the search given as a byte offset, which does not
+     * have to be converted. The offset must not be inside a multi-byte character.
+     *
+     * @param int $byteOffset
+     * @return bool
+     */
+    public function findFromByteOffset($byteOffset)
+    {
+        return $this->doMatch('find', $byteOffset);
     }
 
     /**
@@ -134,10 +170,38 @@ class Matcher
     }
 
     /**
+     * The end of the match or group, as a character offset.
+     *
      * @param int|null $group
-     * @return int
+     * @return int|null
      */
     public function end($group = null)
+    {
+        $byteOffset = $this->endByteOffset($group);
+
+        return $byteOffset === null ? null : $this->byteToCharOffset($byteOffset);
+    }
+
+    /**
+     * The start of the match or group, as a character offset.
+     *
+     * @param int|null $group
+     * @return int|null
+     */
+    public function start($group = null)
+    {
+        $byteOffset = $this->startByteOffset($group);
+
+        return $byteOffset === null ? null : $this->byteToCharOffset($byteOffset);
+    }
+
+    /**
+     * The end of the match or group, as a byte offset. -1 for a group that did not take part in the match.
+     *
+     * @param int|null $group
+     * @return int|null
+     */
+    public function endByteOffset($group = null)
     {
         if ($group === null) {
             $group = 0;
@@ -145,10 +209,20 @@ class Matcher
         if (!isset($this->groups[$group])) {
             return null;
         }
-        return $this->groups[$group][1] + mb_strlen($this->groups[$group][0]);
+        if ($this->groups[$group][1] < 0) {
+            return -1;
+        }
+
+        return $this->groups[$group][1] + strlen($this->groups[$group][0]);
     }
 
-    public function start($group = null)
+    /**
+     * The start of the match or group, as a byte offset. -1 for a group that did not take part in the match.
+     *
+     * @param int|null $group
+     * @return int|null
+     */
+    public function startByteOffset($group = null)
     {
         if ($group === null) {
             $group = 0;
@@ -158,6 +232,70 @@ class Matcher
         }
 
         return $this->groups[$group][1];
+    }
+
+    /**
+     * The subject to search. A subject that is not valid UTF-8 is cleaned first, with each malformed
+     * sequence replaced by "?". Without it, preg_match() fails on a malformed subject and finds
+     * nothing, so one invalid byte would hide every number in a text.
+     *
+     * @return string
+     */
+    private function searchSubject()
+    {
+        if ($this->searchSubject === null) {
+            $this->searchSubject = preg_match('//u', $this->subject) === 1
+                ? $this->subject
+                : mb_scrub($this->subject, 'UTF-8');
+        }
+
+        return $this->searchSubject;
+    }
+
+    /**
+     * @param int $byteOffset
+     * @return int
+     */
+    private function byteToCharOffset($byteOffset)
+    {
+        if ($byteOffset < 0) {
+            return -1;
+        }
+
+        // Count only the characters between the known position and the new one.
+        if ($byteOffset >= $this->knownByteOffset) {
+            $charOffset = $this->knownCharOffset
+                + mb_strlen(substr($this->searchSubject(), $this->knownByteOffset, $byteOffset - $this->knownByteOffset));
+        } else {
+            $charOffset = $this->knownCharOffset
+                - mb_strlen(substr($this->searchSubject(), $byteOffset, $this->knownByteOffset - $byteOffset));
+        }
+
+        $this->knownByteOffset = $byteOffset;
+        $this->knownCharOffset = $charOffset;
+
+        return $charOffset;
+    }
+
+    /**
+     * @param int $charOffset
+     * @return int
+     */
+    private function charToByteOffset($charOffset)
+    {
+        if ($charOffset <= 0) {
+            return 0;
+        }
+        if ($charOffset === $this->knownCharOffset) {
+            return $this->knownByteOffset;
+        }
+
+        $prefix = mb_substr($this->searchSubject(), 0, $charOffset);
+        $this->knownByteOffset = strlen($prefix);
+        // Not $charOffset: it can be past the end of the subject.
+        $this->knownCharOffset = mb_strlen($prefix);
+
+        return $this->knownByteOffset;
     }
 
     /**
@@ -184,7 +322,12 @@ class Matcher
      */
     public function reset($input = '')
     {
-        $this->subject = $input;
+        $this->subject = (string) $input;
+        $this->searchSubject = null;
+        $this->groups = [];
+        $this->searchIndex = 0;
+        $this->knownByteOffset = 0;
+        $this->knownCharOffset = 0;
 
         return $this;
     }
