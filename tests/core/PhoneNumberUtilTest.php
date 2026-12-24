@@ -19,8 +19,13 @@ use libphonenumber\RegionCode;
 use libphonenumber\ValidationResult;
 use PHPUnit\Framework\TestCase;
 
+use function array_map;
 use function count;
+use function implode;
+use function mb_chr;
 use function pack;
+use function preg_match_all;
+use function range;
 use function str_repeat;
 
 class PhoneNumberUtilTest extends TestCase
@@ -542,6 +547,16 @@ class PhoneNumberUtilTest extends TestCase
             PhoneNumberUtil::normalize($inputNumber),
             'Conversion did not correctly replace non-latin digits'
         );
+    }
+
+    public function testNormalizeDigitsOfEveryScript(): void
+    {
+        // Every character that Character.digit() converts in the Java version, apart from the ASCII digits.
+        $characters = implode('', array_map(mb_chr(...), range(0x80, 0xFFFF)));
+        preg_match_all('/' . PhoneNumberUtil::DIGITS . '/u', $characters, $matches);
+
+        // Each of the 36 sets has its digits from zero to nine in a row.
+        self::assertSame(str_repeat('0123456789', 36), PhoneNumberUtil::normalizeDigitsOnly(implode('', $matches[0])));
     }
 
     public function testNormalizeDigitsWithTrailingNewline(): void
@@ -3110,6 +3125,10 @@ class PhoneNumberUtilTest extends TestCase
                 RegionCode::US
             )
         );
+        // Using Bengali, Devanagari, Myanmar and Thai digits.
+        foreach (['৬৫০ ২৫৩ ০০০০', '६५० २५३ ००००', '၆၅၀ ၂၅၃ ၀၀၀၀', '๖๕๐ ๒๕๓ ๐๐๐๐'] as $number) {
+            self::assertEquals(self::$usNumber, $this->phoneUtil->parse($number, RegionCode::US), $number);
+        }
     }
 
     public function testParseFullwidthPlusAndMultibytePhoneContext(): void
