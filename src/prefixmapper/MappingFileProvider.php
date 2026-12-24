@@ -34,17 +34,18 @@ class MappingFileProvider
             return '';
         }
 
+        $languages = [$language];
         if ($language === 'zh' && ($region === 'TW' || $region === 'HK' || $region === 'MO')) {
-            $language = 'zh_Hant';
+            $languages = ['zh_Hant', $language];
         }
 
-        // Loop through the $countryCallingCode and load the prefix
         $prefixLength = strlen($countryCallingCode);
-
-        for ($i = $prefixLength; $i > 0; $i--) {
-            $prefix = substr($countryCallingCode, 0, $i);
-            if ($this->inMap($language, (int) $prefix)) {
-                return $language . '\\' . ucfirst($language) . '_' . $prefix;
+        foreach ($languages as $candidateLanguage) {
+            for ($i = $prefixLength; $i > 0; $i--) {
+                $prefix = substr($countryCallingCode, 0, $i);
+                if ($this->inMap($candidateLanguage, (int) $prefix)) {
+                    return $candidateLanguage . '\\' . ucfirst($candidateLanguage) . '_' . $prefix;
+                }
             }
         }
 
