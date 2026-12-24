@@ -1067,7 +1067,7 @@ class PhoneNumberUtil
 
     public function getMetadataForNonGeographicalRegion(int $countryCallingCode): ?PhoneMetadata
     {
-        if (!isset($this->countryCallingCodeToRegionCodeMap[$countryCallingCode])) {
+        if (!in_array($countryCallingCode, $this->countryCodesForNonGeographicalRegion, true)) {
             return null;
         }
         return $this->metadataSource->getMetadataForNonGeographicalRegion($countryCallingCode);
