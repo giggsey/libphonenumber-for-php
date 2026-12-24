@@ -653,6 +653,10 @@ class PhoneNumberMatcherTest extends TestCase
             ['(0)900-1 123 123', RegionCode::DE],
             ['0 900-1 123 123', RegionCode::DE],
             ['+33 3 34 23 12', RegionCode::FR],
+            // The extension is followed by a "#".
+            ['415-666-7777 ext. 503#', RegionCode::US],
+            ['+49-4931-49 ext. 503#', RegionCode::DE],
+            ['415-666-7777 #503#', RegionCode::US],
         ];
     }
 
