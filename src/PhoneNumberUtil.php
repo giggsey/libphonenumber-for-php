@@ -3431,6 +3431,10 @@ class PhoneNumberUtil
             }
             return MatchType::NO_MATCH;
         }
+        if (is_string($firstNumberIn) && $secondNumberIn instanceof PhoneNumber) {
+            // The order of the numbers makes no difference to the result.
+            return $this->isNumberMatch($secondNumberIn, $firstNumberIn);
+        }
         return MatchType::NOT_A_NUMBER;
     }
 

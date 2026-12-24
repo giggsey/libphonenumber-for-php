@@ -4232,6 +4232,15 @@ class PhoneNumberUtilTest extends TestCase
         );
     }
 
+    public function testIsNumberMatchWithAStringBeforeAPhoneNumber(): void
+    {
+        self::assertEquals(MatchType::EXACT_MATCH, $this->phoneUtil->isNumberMatch('+64 3 331 6005', self::$nzNumber));
+        self::assertEquals(MatchType::NSN_MATCH, $this->phoneUtil->isNumberMatch('03 331 6005', self::$nzNumber));
+        self::assertEquals(MatchType::SHORT_NSN_MATCH, $this->phoneUtil->isNumberMatch('331 6005', self::$nzNumber));
+        self::assertEquals(MatchType::NO_MATCH, $this->phoneUtil->isNumberMatch('+64 3 331 6006', self::$nzNumber));
+        self::assertEquals(MatchType::NOT_A_NUMBER, $this->phoneUtil->isNumberMatch('asdfasdf', self::$nzNumber));
+    }
+
     public function testIsNumberMatchShortNsnMatches(): void
     {
         // Short NSN matches with the country not specified for either one or both numbers.
