@@ -3357,10 +3357,6 @@ class PhoneNumberUtil
             }
             return MatchType::NOT_A_NUMBER;
         }
-        if (is_string($firstNumberIn) && $secondNumberIn instanceof PhoneNumber) {
-            // The order of the numbers makes no difference to the result.
-            return $this->isNumberMatch($secondNumberIn, $firstNumberIn);
-        }
         if ($firstNumberIn instanceof PhoneNumber && is_string($secondNumberIn)) {
             try {
                 $secondNumberAsProto = $this->parse($secondNumberIn, static::UNKNOWN_REGION);
@@ -3434,6 +3430,10 @@ class PhoneNumberUtil
                 return MatchType::SHORT_NSN_MATCH;
             }
             return MatchType::NO_MATCH;
+        }
+        if (is_string($firstNumberIn) && $secondNumberIn instanceof PhoneNumber) {
+            // The order of the numbers makes no difference to the result.
+            return $this->isNumberMatch($secondNumberIn, $firstNumberIn);
         }
         return MatchType::NOT_A_NUMBER;
     }
