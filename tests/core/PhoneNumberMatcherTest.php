@@ -360,6 +360,13 @@ class PhoneNumberMatcherTest extends TestCase
             [' ', false],
             ["\xE6\x88\x91", false],  // Chinese character
             ["\xE3\x81\xAE", false],  // Hiragana letter no
+            // The Unicode block decides, not the script.
+            ["\u{00B5}", true], // Micro sign
+            ["\u{0E48}", false], // Thai character mai ek (combining mark)
+            ["\u{0947}", false], // Devanagari vowel sign e (combining mark)
+            ["\u{064F}", false], // Arabic damma (combining mark)
+            ["\u{FF2C}", false], // Fullwidth Latin capital letter l
+            ["\u{0259}", false], // Latin small letter schwa (IPA Extensions)
         ];
     }
 
@@ -454,6 +461,18 @@ class PhoneNumberMatcherTest extends TestCase
         $validContexts[] = ['请拨打', '我在明天'];
 
         // Numbers should be considered valid, since they are surrounded by Chinese.
+        $this->findMatchesInContexts($validContexts, true, true);
+    }
+
+    public function testMatchesWithSurroundingCharsOutsideLatinBlocks(): void
+    {
+        $validContexts = [];
+        $validContexts[] = ['โทรที่', '']; // Thai, ends in a combining mark
+        $validContexts[] = ['पुराने', '']; // Hindi, ends in a combining mark
+        $validContexts[] = ['رقمُ', '']; // Arabic, ends in a combining mark
+        $validContexts[] = ["\u{260E}\u{FE0F}", '']; // Telephone emoji, ends in a variation selector
+        $validContexts[] = ['ＴＥＬ', 'ＦＡＸ']; // Fullwidth Latin letters
+
         $this->findMatchesInContexts($validContexts, true, true);
     }
 
