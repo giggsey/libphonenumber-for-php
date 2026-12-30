@@ -715,7 +715,7 @@ class AsYouTypeFormatter
             $normalizedChar = $nextChar;
             $this->accruedInputWithoutFormatting .= $nextChar;
         } else {
-            $normalizedChar = PhoneNumberUtil::normalizeDigits($nextChar, false);
+            $normalizedChar = PhoneNumberUtil::normalizeDigits($nextChar, true);
             $this->accruedInputWithoutFormatting .= $normalizedChar;
             $this->nationalNumber .= $normalizedChar;
         }
