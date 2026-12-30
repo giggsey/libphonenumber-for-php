@@ -357,8 +357,9 @@ class PhoneNumberMatcher implements Iterator
             return false;
         }
 
-        return (preg_match('/\p{Latin}/u', $letter) === 1)
-        || (preg_match('/\pM+/u', $letter) === 1);
+        // The Unicode blocks from Basic Latin to Latin Extended-B, Combining Diacritical Marks and
+        // Latin Extended Additional.
+        return preg_match('/[\x{0000}-\x{024F}\x{0300}-\x{036F}\x{1E00}-\x{1EFF}]/u', $letter) === 1;
     }
 
     protected static function isInvalidPunctuationSymbol(string $character): bool
