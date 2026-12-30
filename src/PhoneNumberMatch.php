@@ -67,7 +67,7 @@ class PhoneNumberMatch
      */
     public function end(): int
     {
-        return $this->start + mb_strlen($this->rawString);
+        return $this->start + mb_strlen($this->rawString, 'UTF-8');
     }
 
     /**

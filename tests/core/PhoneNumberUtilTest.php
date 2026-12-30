@@ -1627,6 +1627,19 @@ class PhoneNumberUtilTest extends TestCase
         self::assertSame('20 8765 4321', $this->phoneUtil->formatInOriginalFormat($number2, RegionCode::GB));
     }
 
+    public function testFormatInOriginalFormatWhenTheNumberStartsWithTheNationalPrefix(): void
+    {
+        PhoneNumberUtil::resetInstance();
+        $phoneUtil = PhoneNumberUtil::getInstance();
+
+        // The national prefix of Russia is 8, and its toll-free numbers start with 800.
+        $number = $phoneUtil->parseAndKeepRawInput('8001234567', RegionCode::RU);
+        self::assertSame('800 123-45-67', $phoneUtil->formatInOriginalFormat($number, RegionCode::RU));
+
+        $number = $phoneUtil->parseAndKeepRawInput('88001234567', RegionCode::RU);
+        self::assertSame('8 (800) 123-45-67', $phoneUtil->formatInOriginalFormat($number, RegionCode::RU));
+    }
+
     public function testIsPremiumRate(): void
     {
         self::assertEquals(PhoneNumberType::PREMIUM_RATE, $this->phoneUtil->getNumberType(self::$usPremium));
