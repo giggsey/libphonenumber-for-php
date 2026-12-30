@@ -38,7 +38,7 @@ class PhoneNumberMetadata_CV extends PhoneMetadata
         7 => '/^(?=(?:(?:[2-59]\d\d|800)\d{4})$)(?:(?:800\d{4})$(*MARK:3)|(?:(?:3[3-5]|4[356])\d{5})$(*MARK:6)|(?=(?:2(?:2[1-7]|3[0-8]|4[12]|5[1256]|6\d|7[1-3]|8[1-5])\d{4})$)(?:(?:36|5[1-37-9]|9\d)\d{5})$(*MARK:2)|(?:2(?:2[1-7]|3[0-8]|4[12]|5[1256]|6\d|7[1-3]|8[1-5])\d{4})$(*MARK:0)|(?:(?:36|5[1-37-9]|9\d)\d{5})$(*MARK:1))/',
     ];
 
-    protected const NUMBER_FORMAT_CHOICE = '/^(?:(?=(?:[2-589]))(?:(\d{3})(\d{2})(\d{2}))$(*MARK:0))/';
+    protected const NUMBER_FORMAT_CHOICE = '/^(?|(?=(?:[2-589]))(?:(\d{3})(\d{2})(\d{2}))$(*MARK:0))/';
 
     protected ?string $internationalPrefix = '0';
 }

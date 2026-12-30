@@ -44,8 +44,8 @@ class PhoneNumberMetadata_NC extends PhoneMetadata
         6 => '/^(?=(?:(?:050|[2-57-9]\d\d)\d{3})$)(?:(?:36\d{4})$(*MARK:4)|(?:050\d{3})$(*MARK:3)|(?=(?:(?:2[03-9]|3[0-5]|4[1-7]|88)\d{4})$)(?:(?:[579]\d|8[0-79])\d{4})$(*MARK:2)|(?:(?:2[03-9]|3[0-5]|4[1-7]|88)\d{4})$(*MARK:0)|(?:(?:[579]\d|8[0-79])\d{4})$(*MARK:1))/',
     ];
 
-    protected const NUMBER_FORMAT_CHOICE = '/^(?:(?=(?:5[6-8]))(?:(\d{3}))$(*MARK:0)|(?=(?:[02-57-9]))(?:(\d{2})(\d{2})(\d{2}))$(*MARK:1))/';
-    protected const INTL_NUMBER_FORMAT_CHOICE = '/^(?:(?=(?:[02-57-9]))(?:(\d{2})(\d{2})(\d{2}))$(*MARK:0))/';
+    protected const NUMBER_FORMAT_CHOICE = '/^(?|(?=(?:5[6-8]))(?:(\d{3}))$(*MARK:0)|(?=(?:[02-57-9]))(?:(\d{2})(\d{2})(\d{2}))$(*MARK:1))/';
+    protected const INTL_NUMBER_FORMAT_CHOICE = '/^(?|(?=(?:[02-57-9]))(?:(\d{2})(\d{2})(\d{2}))$(*MARK:0))/';
 
     protected ?string $internationalPrefix = '00';
 }

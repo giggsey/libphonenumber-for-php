@@ -59,8 +59,8 @@ class PhoneNumberMetadata_BA extends PhoneMetadata
         '/^(?=(?:6\d{8}|(?:[35689]\d|49|70)\d{6})$)(?:(?:6040\d{5}|6(?:03|[1-356]|44|7\d)\d{6})$(*MARK:1))/',
     ];
 
-    protected const NUMBER_FORMAT_CHOICE = '/^(?:(?=(?:[2-9]))(?:(\d{3})(\d{3}))$(*MARK:0)|(?=(?:6[1-3]|[7-9]))(?:(\d{2})(\d{3})(\d{3}))$(*MARK:1)|(?=(?:[3-5]|6[56]))(?:(\d{2})(\d{3})(\d{3}))$(*MARK:2)|(?=(?:6))(?:(\d{2})(\d{2})(\d{2})(\d{3}))$(*MARK:3))/';
-    protected const INTL_NUMBER_FORMAT_CHOICE = '/^(?:(?=(?:6[1-3]|[7-9]))(?:(\d{2})(\d{3})(\d{3}))$(*MARK:0)|(?=(?:[3-5]|6[56]))(?:(\d{2})(\d{3})(\d{3}))$(*MARK:1)|(?=(?:6))(?:(\d{2})(\d{2})(\d{2})(\d{3}))$(*MARK:2))/';
+    protected const NUMBER_FORMAT_CHOICE = '/^(?|(?=(?:[2-9]))(?:(\d{3})(\d{3}))$(*MARK:0)|(?=(?:6[1-3]|[7-9]))(?:(\d{2})(\d{3})(\d{3}))$(*MARK:1)|(?=(?:[3-5]|6[56]))(?:(\d{2})(\d{3})(\d{3}))$(*MARK:2)|(?=(?:6))(?:(\d{2})(\d{2})(\d{2})(\d{3}))$(*MARK:3))/';
+    protected const INTL_NUMBER_FORMAT_CHOICE = '/^(?|(?=(?:6[1-3]|[7-9]))(?:(\d{2})(\d{3})(\d{3}))$(*MARK:0)|(?=(?:[3-5]|6[56]))(?:(\d{2})(\d{3})(\d{3}))$(*MARK:1)|(?=(?:6))(?:(\d{2})(\d{2})(\d{2})(\d{3}))$(*MARK:2))/';
 
     protected ?string $nationalPrefixForParsing = '0';
     protected ?string $internationalPrefix = '00';

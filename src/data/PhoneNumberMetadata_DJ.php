@@ -38,7 +38,7 @@ class PhoneNumberMetadata_DJ extends PhoneMetadata
         8 => '/^(?=(?:(?:2\d|77)\d{6})$)(?:(?=(?:2(?:1[2-5]|7[45])\d{5})$)(?:77\d{6})$(*MARK:2)|(?:2(?:1[2-5]|7[45])\d{5})$(*MARK:0)|(?:77\d{6})$(*MARK:1))/',
     ];
 
-    protected const NUMBER_FORMAT_CHOICE = '/^(?:(?=(?:[27]))(?:(\d{2})(\d{2})(\d{2})(\d{2}))$(*MARK:0))/';
+    protected const NUMBER_FORMAT_CHOICE = '/^(?|(?=(?:[27]))(?:(\d{2})(\d{2})(\d{2})(\d{2}))$(*MARK:0))/';
 
     protected ?string $internationalPrefix = '00';
 }

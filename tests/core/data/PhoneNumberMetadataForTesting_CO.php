@@ -44,7 +44,7 @@ class PhoneNumberMetadataForTesting_CO extends PhoneMetadata
         10 => '/^(?=(?:(?:60|3\d)\d{8})$)(?:(?=(?:60\d{8})$)(?:3(?:0[0-5]|1\d|2[0-3]|5[01]|70)\d{7})$(*MARK:2)|(?:60\d{8})$(*MARK:0)|(?:3(?:0[0-5]|1\d|2[0-3]|5[01]|70)\d{7})$(*MARK:1))/',
     ];
 
-    protected const NUMBER_FORMAT_CHOICE = '/^(?:(?=(?:6))(?:(\d{3})(\d{7}))$(*MARK:0)|(?=(?:3))(?:(\d{3})(\d{7}))$(*MARK:1))/';
+    protected const NUMBER_FORMAT_CHOICE = '/^(?|(?=(?:6))(?:(\d{3})(\d{7}))$(*MARK:0)|(?=(?:3))(?:(\d{3})(\d{7}))$(*MARK:1))/';
 
     protected ?string $nationalPrefixForParsing = '0(4(?:[14]4|56)|[579])?';
     protected ?string $internationalPrefix = '';

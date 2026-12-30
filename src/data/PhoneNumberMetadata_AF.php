@@ -45,8 +45,8 @@ class PhoneNumberMetadata_AF extends PhoneMetadata
         9 => '/^(?=(?:[2-7]\d{8})$)(?:(?=(?:(?:[25][0-8]|[34][0-4]|6[0-5])[2-9]\d{6})$)(?:7\d{8})$(*MARK:2)|(?:(?:[25][0-8]|[34][0-4]|6[0-5])[2-9]\d{6})$(*MARK:0)|(?:7\d{8})$(*MARK:1))/',
     ];
 
-    protected const NUMBER_FORMAT_CHOICE = '/^(?:(?=(?:[1-9]))(?:(\d{3})(\d{4}))$(*MARK:0)|(?=(?:[2-7]))(?:(\d{2})(\d{3})(\d{4}))$(*MARK:1))/';
-    protected const INTL_NUMBER_FORMAT_CHOICE = '/^(?:(?=(?:[2-7]))(?:(\d{2})(\d{3})(\d{4}))$(*MARK:0))/';
+    protected const NUMBER_FORMAT_CHOICE = '/^(?|(?=(?:[1-9]))(?:(\d{3})(\d{4}))$(*MARK:0)|(?=(?:[2-7]))(?:(\d{2})(\d{3})(\d{4}))$(*MARK:1))/';
+    protected const INTL_NUMBER_FORMAT_CHOICE = '/^(?|(?=(?:[2-7]))(?:(\d{2})(\d{3})(\d{4}))$(*MARK:0))/';
 
     protected ?string $nationalPrefixForParsing = '0';
     protected ?string $internationalPrefix = '00';

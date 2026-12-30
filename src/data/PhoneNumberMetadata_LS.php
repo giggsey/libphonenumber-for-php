@@ -38,7 +38,7 @@ class PhoneNumberMetadata_LS extends PhoneMetadata
         8 => '/^(?=(?:(?:[256]\d\d|800)\d{5})$)(?:(?:800[1256]\d{4})$(*MARK:3)|(?=(?:2\d{7})$)(?:[56]\d{7})$(*MARK:2)|(?:2\d{7})$(*MARK:0)|(?:[56]\d{7})$(*MARK:1))/',
     ];
 
-    protected const NUMBER_FORMAT_CHOICE = '/^(?:(?=(?:[2568]))(?:(\d{4})(\d{4}))$(*MARK:0))/';
+    protected const NUMBER_FORMAT_CHOICE = '/^(?|(?=(?:[2568]))(?:(\d{4})(\d{4}))$(*MARK:0))/';
 
     protected ?string $internationalPrefix = '00';
 }

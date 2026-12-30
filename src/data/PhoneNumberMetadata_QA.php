@@ -46,7 +46,7 @@ class PhoneNumberMetadata_QA extends PhoneMetadata
         11 => '/^(?=(?:800\d{4}|(?:2|800)\d{6}|(?:0080|[3-7])\d{7})$)(?:(?:800\d{4}|(?:0080[01]|800)\d{6})$(*MARK:3))/',
     ];
 
-    protected const NUMBER_FORMAT_CHOICE = '/^(?:(?=(?:2[136]|8))(?:(\d{3})(\d{4}))$(*MARK:0)|(?=(?:[3-7]))(?:(\d{4})(\d{4}))$(*MARK:1))/';
+    protected const NUMBER_FORMAT_CHOICE = '/^(?|(?=(?:2[136]|8))(?:(\d{3})(\d{4}))$(*MARK:0)|(?=(?:[3-7]))(?:(\d{4})(\d{4}))$(*MARK:1))/';
 
     protected ?string $internationalPrefix = '00';
     protected bool $mobileNumberPortableRegion = true;

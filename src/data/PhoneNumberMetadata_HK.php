@@ -77,7 +77,7 @@ class PhoneNumberMetadata_HK extends PhoneMetadata
         11 => '/^(?=(?:8[0-46-9]\d{6,7}|9\d{4,7}|(?:[2-7]|9\d{3})\d{7})$)(?:(?:900(?:[0-24-9]\d{7}|3\d{1,4}))$(*MARK:4))/',
     ];
 
-    protected const NUMBER_FORMAT_CHOICE = '/^(?:(?=(?:9003))(?:(\d{3})(\d{2,5}))$(*MARK:0)|(?=(?:[2-7]|8[1-4]|9(?:0[1-9]|[1-8])))(?:(\d{4})(\d{4}))$(*MARK:1)|(?=(?:8))(?:(\d{3})(\d{3})(\d{3}))$(*MARK:2)|(?=(?:9))(?:(\d{3})(\d{2})(\d{3})(\d{3}))$(*MARK:3))/';
+    protected const NUMBER_FORMAT_CHOICE = '/^(?|(?=(?:9003))(?:(\d{3})(\d{2,5}))$(*MARK:0)|(?=(?:[2-7]|8[1-4]|9(?:0[1-9]|[1-8])))(?:(\d{4})(\d{4}))$(*MARK:1)|(?=(?:8))(?:(\d{3})(\d{3})(\d{3}))$(*MARK:2)|(?=(?:9))(?:(\d{3})(\d{2})(\d{3})(\d{3}))$(*MARK:3))/';
 
     protected ?string $internationalPrefix = '00(?:30|5[09]|[126-9]?)';
     protected ?string $preferredInternationalPrefix = '00';

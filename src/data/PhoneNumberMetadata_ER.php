@@ -39,7 +39,7 @@ class PhoneNumberMetadata_ER extends PhoneMetadata
         7 => '/^(?=(?:[178]\d{6})$)(?:(?=(?:(?:1(?:1[12568]|[24]0|55|6[146])|8\d\d)\d{4})$)(?:(?:17[1-3]|7\d\d)\d{4})$(*MARK:2)|(?:(?:1(?:1[12568]|[24]0|55|6[146])|8\d\d)\d{4})$(*MARK:0)|(?:(?:17[1-3]|7\d\d)\d{4})$(*MARK:1))/',
     ];
 
-    protected const NUMBER_FORMAT_CHOICE = '/^(?:(?=(?:[178]))(?:(\d)(\d{3})(\d{3}))$(*MARK:0))/';
+    protected const NUMBER_FORMAT_CHOICE = '/^(?|(?=(?:[178]))(?:(\d)(\d{3})(\d{3}))$(*MARK:0))/';
 
     protected ?string $nationalPrefixForParsing = '0';
     protected ?string $internationalPrefix = '00';

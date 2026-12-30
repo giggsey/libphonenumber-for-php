@@ -39,7 +39,7 @@ class PhoneNumberMetadataForTesting_FR extends PhoneMetadata
     protected const VOICEMAIL = [];
     protected const NO_INTERNATIONAL_DIALLING = [];
     protected const NUMBER_TYPE_PATTERNS = [7 => '/^(?=(?:3\d{6})$)(?:(?:3\d{6})$(*MARK:0))/'];
-    protected const NUMBER_FORMAT_CHOICE = '/^(?:(?=(?:3))(?:(\d)(\d{2})(\d{2})(\d{2}))$(*MARK:0))/';
+    protected const NUMBER_FORMAT_CHOICE = '/^(?|(?=(?:3))(?:(\d)(\d{2})(\d{2})(\d{2}))$(*MARK:0))/';
 
     protected ?string $nationalPrefixForParsing = '0';
     protected ?string $internationalPrefix = '00';

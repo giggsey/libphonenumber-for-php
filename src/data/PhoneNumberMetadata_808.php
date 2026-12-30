@@ -34,7 +34,7 @@ class PhoneNumberMetadata_808 extends PhoneMetadata
     protected const VOICEMAIL = [];
     protected const NO_INTERNATIONAL_DIALLING = [];
     protected const NUMBER_TYPE_PATTERNS = [8 => '/^(?=(?:[1-9]\d{7})$)(?:(?:[1-9]\d{7})$(*MARK:5))/'];
-    protected const NUMBER_FORMAT_CHOICE = '/^(?:(?=(?:[1-9]))(?:(\d{4})(\d{4}))$(*MARK:0))/';
+    protected const NUMBER_FORMAT_CHOICE = '/^(?|(?=(?:[1-9]))(?:(\d{4})(\d{4}))$(*MARK:0))/';
 
     protected ?string $internationalPrefix = '';
     protected bool $sameMobileAndFixedLinePattern = true;

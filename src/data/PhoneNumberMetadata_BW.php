@@ -61,7 +61,7 @@ class PhoneNumberMetadata_BW extends PhoneMetadata
         10 => '/^(?=(?:90\d{5}|(?:0800|[2-6]|(?:7|800)\d)\d{6})$)(?:(?:(?:0800|800\d)\d{6})$(*MARK:3))/',
     ];
 
-    protected const NUMBER_FORMAT_CHOICE = '/^(?:(?=(?:90))(?:(\d{2})(\d{5}))$(*MARK:0)|(?=(?:[2-6]))(?:(\d{3})(\d{4}))$(*MARK:1)|(?=(?:7))(?:(\d{2})(\d{3})(\d{3}))$(*MARK:2)|(?=(?:0))(?:(\d{4})(\d{3})(\d{3}))$(*MARK:3)|(?=(?:8))(?:(\d{3})(\d{4})(\d{3}))$(*MARK:4))/';
+    protected const NUMBER_FORMAT_CHOICE = '/^(?|(?=(?:90))(?:(\d{2})(\d{5}))$(*MARK:0)|(?=(?:[2-6]))(?:(\d{3})(\d{4}))$(*MARK:1)|(?=(?:7))(?:(\d{2})(\d{3})(\d{3}))$(*MARK:2)|(?=(?:0))(?:(\d{4})(\d{3})(\d{3}))$(*MARK:3)|(?=(?:8))(?:(\d{3})(\d{4})(\d{3}))$(*MARK:4))/';
 
     protected ?string $internationalPrefix = '00';
 }

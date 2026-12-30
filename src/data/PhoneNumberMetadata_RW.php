@@ -46,7 +46,7 @@ class PhoneNumberMetadata_RW extends PhoneMetadata
         '/^(?=(?:(?:06|[27]\d\d|[89]00)\d{6})$)(?:(?:900\d{6})$(*MARK:4)|(?:800\d{6})$(*MARK:3)|(?=(?:(?:06|2[23568]\d)\d{6})$)(?:7[237-9]\d{7})$(*MARK:2)|(?:(?:06|2[23568]\d)\d{6})$(*MARK:0)|(?:7[237-9]\d{7})$(*MARK:1))/',
     ];
 
-    protected const NUMBER_FORMAT_CHOICE = '/^(?:(?=(?:0))(?:(\d{2})(\d{2})(\d{2})(\d{2}))$(*MARK:0)|(?=(?:2))(?:(\d{3})(\d{3})(\d{3}))$(*MARK:1)|(?=(?:[7-9]))(?:(\d{3})(\d{3})(\d{3}))$(*MARK:2))/';
+    protected const NUMBER_FORMAT_CHOICE = '/^(?|(?=(?:0))(?:(\d{2})(\d{2})(\d{2})(\d{2}))$(*MARK:0)|(?=(?:2))(?:(\d{3})(\d{3})(\d{3}))$(*MARK:1)|(?=(?:[7-9]))(?:(\d{3})(\d{3})(\d{3}))$(*MARK:2))/';
 
     protected ?string $nationalPrefixForParsing = '0';
     protected ?string $internationalPrefix = '00';

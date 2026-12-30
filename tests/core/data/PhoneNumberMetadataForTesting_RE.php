@@ -44,7 +44,7 @@ class PhoneNumberMetadataForTesting_RE extends PhoneMetadata
         9 => '/^(?=(?:[268]\d{8})$)(?:(?:8(?:1[01]|2[0156]|84|9[0-37-9])\d{6})$(*MARK:4)|(?:80\d{7})$(*MARK:3)|(?=(?:262\d{6})$)(?:6(?:9[23]|47)\d{6})$(*MARK:2)|(?:262\d{6})$(*MARK:0)|(?:6(?:9[23]|47)\d{6})$(*MARK:1))/',
     ];
 
-    protected const NUMBER_FORMAT_CHOICE = '/^(?:(?:(\d{3})(\d{2})(\d{2})(\d{2}))$(*MARK:0))/';
+    protected const NUMBER_FORMAT_CHOICE = '/^(?|(?:(\d{3})(\d{2})(\d{2})(\d{2}))$(*MARK:0))/';
 
     protected ?string $nationalPrefixForParsing = '0';
     protected ?string $internationalPrefix = '00';

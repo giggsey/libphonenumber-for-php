@@ -52,7 +52,7 @@ class PhoneNumberMetadata_YE extends PhoneMetadata
         '/^(?=(?:(?:1|7\d)\d{7}|[1-7]\d{6})$)(?:(?:7[0-378]\d{7})$(*MARK:1))/',
     ];
 
-    protected const NUMBER_FORMAT_CHOICE = '/^(?:(?=(?:[1-6]|7(?:[24-6]|8[0-7])))(?:(\d)(\d{3})(\d{3,4}))$(*MARK:0)|(?=(?:7))(?:(\d{3})(\d{3})(\d{3}))$(*MARK:1))/';
+    protected const NUMBER_FORMAT_CHOICE = '/^(?|(?=(?:[1-6]|7(?:[24-6]|8[0-7])))(?:(\d)(\d{3})(\d{3,4}))$(*MARK:0)|(?=(?:7))(?:(\d{3})(\d{3})(\d{3}))$(*MARK:1))/';
 
     protected ?string $nationalPrefixForParsing = '0';
     protected ?string $internationalPrefix = '00';

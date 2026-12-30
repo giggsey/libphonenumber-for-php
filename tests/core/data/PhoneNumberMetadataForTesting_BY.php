@@ -41,7 +41,7 @@ class PhoneNumberMetadataForTesting_BY extends PhoneMetadata
     protected const VOICEMAIL = [];
     protected const NO_INTERNATIONAL_DIALLING = [];
     protected const NUMBER_TYPE_PATTERNS = [6 => '/^(?=(?:[1-9]\d{5})$)(?:(?:[1-9]\d{5})$(*MARK:0))/'];
-    protected const NUMBER_FORMAT_CHOICE = '/^(?:(?=(?:[1-8]))(?:(\d{4}))$(*MARK:0)|(?=(?:[1-8]))(?:(\d{2})(\d{3}))$(*MARK:1)|(?=(?:[1-8]))(?:(\d{3})(\d{3}))$(*MARK:2))/';
+    protected const NUMBER_FORMAT_CHOICE = '/^(?|(?=(?:[1-8]))(?:(\d{4}))$(*MARK:0)|(?=(?:[1-8]))(?:(\d{2})(\d{3}))$(*MARK:1)|(?=(?:[1-8]))(?:(\d{3})(\d{3}))$(*MARK:2))/';
 
     protected ?string $nationalPrefixForParsing = '80?|99999';
     protected ?string $internationalPrefix = '810';

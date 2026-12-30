@@ -50,7 +50,7 @@ class PhoneNumberMetadata_XK extends PhoneMetadata
         '/^(?=(?:2\d{7,8}|3\d{7,11}|(?:4\d\d|[89]00)\d{5})$)(?:(?:38\d{6,10}|(?:2[89]|39)(?:0\d{5,6}|[1-9]\d{5}))$(*MARK:0))/',
     ];
 
-    protected const NUMBER_FORMAT_CHOICE = '/^(?:(?=(?:[89]))(?:(\d{3})(\d{5}))$(*MARK:0)|(?=(?:[2-4]))(?:(\d{2})(\d{3})(\d{3}))$(*MARK:1)|(?=(?:2|39))(?:(\d{3})(\d{3})(\d{3}))$(*MARK:2)|(?=(?:3))(?:(\d{2})(\d{7,10}))$(*MARK:3))/';
+    protected const NUMBER_FORMAT_CHOICE = '/^(?|(?=(?:[89]))(?:(\d{3})(\d{5}))$(*MARK:0)|(?=(?:[2-4]))(?:(\d{2})(\d{3})(\d{3}))$(*MARK:1)|(?=(?:2|39))(?:(\d{3})(\d{3})(\d{3}))$(*MARK:2)|(?=(?:3))(?:(\d{2})(\d{7,10}))$(*MARK:3))/';
 
     protected ?string $nationalPrefixForParsing = '0';
     protected ?string $internationalPrefix = '00';

@@ -46,7 +46,7 @@ class PhoneNumberMetadata_KP extends PhoneMetadata
         10 => '/^(?=(?:85\d{6}|(?:19\d|[2-7])\d{7})$)(?:(?=(?:(?:(?:195|2)\d|3[19]|4[159]|5[37]|6[17]|7[39]|85)\d{6})$)(?:19[1-3]\d{7})$(*MARK:2)|(?:(?:(?:195|2)\d|3[19]|4[159]|5[37]|6[17]|7[39]|85)\d{6})$(*MARK:0)|(?:19[1-3]\d{7})$(*MARK:1))/',
     ];
 
-    protected const NUMBER_FORMAT_CHOICE = '/^(?:(?=(?:8))(?:(\d{2})(\d{3})(\d{3}))$(*MARK:0)|(?=(?:[2-7]))(?:(\d)(\d{3})(\d{4}))$(*MARK:1)|(?=(?:1))(?:(\d{3})(\d{3})(\d{4}))$(*MARK:2))/';
+    protected const NUMBER_FORMAT_CHOICE = '/^(?|(?=(?:8))(?:(\d{2})(\d{3})(\d{3}))$(*MARK:0)|(?=(?:[2-7]))(?:(\d)(\d{3})(\d{4}))$(*MARK:1)|(?=(?:1))(?:(\d{3})(\d{3})(\d{4}))$(*MARK:2))/';
 
     protected ?string $nationalPrefixForParsing = '0';
     protected ?string $internationalPrefix = '00|99';

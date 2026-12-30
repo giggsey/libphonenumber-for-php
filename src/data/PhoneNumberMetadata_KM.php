@@ -38,7 +38,7 @@ class PhoneNumberMetadata_KM extends PhoneMetadata
         7 => '/^(?=(?:[3478]\d{6})$)(?:(?:8\d{6})$(*MARK:4)|(?=(?:7[4-7]\d{5})$)(?:[34]\d{6})$(*MARK:2)|(?:7[4-7]\d{5})$(*MARK:0)|(?:[34]\d{6})$(*MARK:1))/',
     ];
 
-    protected const NUMBER_FORMAT_CHOICE = '/^(?:(?=(?:[3478]))(?:(\d{3})(\d{2})(\d{2}))$(*MARK:0))/';
+    protected const NUMBER_FORMAT_CHOICE = '/^(?|(?=(?:[3478]))(?:(\d{3})(\d{2})(\d{2}))$(*MARK:0))/';
 
     protected ?string $internationalPrefix = '00';
 }

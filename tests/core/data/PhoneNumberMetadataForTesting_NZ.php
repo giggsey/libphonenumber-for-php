@@ -55,7 +55,7 @@ class PhoneNumberMetadataForTesting_NZ extends PhoneMetadata
         '/^(?=(?:[289]\d{7,9}|[3-7]\d{7})$)(?:(?:900\d{6,7})$(*MARK:4)|(?:800\d{6,7})$(*MARK:3)|(?:2(?:[027]\d{7}|9\d{6,7}|1(?:0\d{5,7}|[12]\d{5,6}|[3-9]\d{5})|4[1-9]\d{6}|8\d{7,8}))$(*MARK:1))/',
     ];
 
-    protected const NUMBER_FORMAT_CHOICE = '/^(?:(?=(?:24|[34679]))(?:(\d)(\d{3})(\d{4}))$(*MARK:0)|(?=(?:2[179]))(?:(\d)(\d{3})(\d{3,5}))$(*MARK:1)|(?=(?:[89]))(?:(\d{3})(\d{3})(\d{3,4}))$(*MARK:2))/';
+    protected const NUMBER_FORMAT_CHOICE = '/^(?|(?=(?:24|[34679]))(?:(\d)(\d{3})(\d{4}))$(*MARK:0)|(?=(?:2[179]))(?:(\d)(\d{3})(\d{3,5}))$(*MARK:1)|(?=(?:[89]))(?:(\d{3})(\d{3})(\d{3,4}))$(*MARK:2))/';
 
     protected ?string $nationalPrefixForParsing = '0';
     protected ?string $internationalPrefix = '00';

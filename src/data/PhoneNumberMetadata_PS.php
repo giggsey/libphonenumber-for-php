@@ -47,7 +47,7 @@ class PhoneNumberMetadata_PS extends PhoneMetadata
         '/^(?=(?:[2489]2\d{6}|(?:1\d|5)\d{8})$)(?:(?:1800\d{6})$(*MARK:3)|(?:1700\d{6})$(*MARK:5))/',
     ];
 
-    protected const NUMBER_FORMAT_CHOICE = '/^(?:(?=(?:[2489]))(?:(\d)(\d{3})(\d{4}))$(*MARK:0)|(?=(?:5))(?:(\d{3})(\d{3})(\d{3}))$(*MARK:1)|(?=(?:1))(?:(\d{4})(\d{3})(\d{3}))$(*MARK:2))/';
+    protected const NUMBER_FORMAT_CHOICE = '/^(?|(?=(?:[2489]))(?:(\d)(\d{3})(\d{4}))$(*MARK:0)|(?=(?:5))(?:(\d{3})(\d{3})(\d{3}))$(*MARK:1)|(?=(?:1))(?:(\d{4})(\d{3})(\d{3}))$(*MARK:2))/';
 
     protected ?string $nationalPrefixForParsing = '0';
     protected ?string $internationalPrefix = '00';

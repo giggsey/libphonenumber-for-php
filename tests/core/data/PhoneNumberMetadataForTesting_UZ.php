@@ -43,7 +43,7 @@ class PhoneNumberMetadataForTesting_UZ extends PhoneMetadata
         9 => '/^(?=(?:[69]\d{8})$)(?:(?=(?:6122\d{5})$)(?:9[0-57-9]\d{7})$(*MARK:2)|(?:6122\d{5})$(*MARK:0)|(?:9[0-57-9]\d{7})$(*MARK:1))/',
     ];
 
-    protected const NUMBER_FORMAT_CHOICE = '/^(?:(?=(?:[679]))(?:(\d{2})(\d{3})(\d{2})(\d{2}))$(*MARK:0))/';
+    protected const NUMBER_FORMAT_CHOICE = '/^(?|(?=(?:[679]))(?:(\d{2})(\d{3})(\d{2})(\d{2}))$(*MARK:0))/';
 
     protected ?string $nationalPrefixForParsing = '8';
     protected ?string $internationalPrefix = '810';

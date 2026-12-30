@@ -68,8 +68,8 @@ class PhoneNumberMetadata_CO extends PhoneMetadata
         11 => '/^(?=(?:(?:46|60\d\d)\d{6}|(?:1\d|[39])\d{9})$)(?:(?:(?:19(?:0[01]|4[78])|901)\d{7})$(*MARK:4)|(?:1800\d{7})$(*MARK:3))/',
     ];
 
-    protected const NUMBER_FORMAT_CHOICE = '/^(?:(?=(?:46))(?:(\d{4})(\d{4}))$(*MARK:0)|(?=(?:6|90))(?:(\d{3})(\d{7}))$(*MARK:1)|(?=(?:3[0-357]|94))(?:(\d{3})(\d{7}))$(*MARK:2)|(?=(?:1))(?:(\d)(\d{3})(\d{7}))$(*MARK:3))/';
-    protected const INTL_NUMBER_FORMAT_CHOICE = '/^(?:(?=(?:46))(?:(\d{4})(\d{4}))$(*MARK:0)|(?=(?:6|90))(?:(\d{3})(\d{7}))$(*MARK:1)|(?=(?:3[0-357]|94))(?:(\d{3})(\d{7}))$(*MARK:2)|(?=(?:1))(?:(\d)(\d{3})(\d{7}))$(*MARK:3))/';
+    protected const NUMBER_FORMAT_CHOICE = '/^(?|(?=(?:46))(?:(\d{4})(\d{4}))$(*MARK:0)|(?=(?:6|90))(?:(\d{3})(\d{7}))$(*MARK:1)|(?=(?:3[0-357]|94))(?:(\d{3})(\d{7}))$(*MARK:2)|(?=(?:1))(?:(\d)(\d{3})(\d{7}))$(*MARK:3))/';
+    protected const INTL_NUMBER_FORMAT_CHOICE = '/^(?|(?=(?:46))(?:(\d{4})(\d{4}))$(*MARK:0)|(?=(?:6|90))(?:(\d{3})(\d{7}))$(*MARK:1)|(?=(?:3[0-357]|94))(?:(\d{3})(\d{7}))$(*MARK:2)|(?=(?:1))(?:(\d)(\d{3})(\d{7}))$(*MARK:3))/';
 
     protected ?string $nationalPrefixForParsing = '0([3579]|4(?:[14]4|56))?';
     protected ?string $internationalPrefix = '00(?:4(?:[14]4|56)|[579])';

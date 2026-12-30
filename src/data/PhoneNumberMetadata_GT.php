@@ -44,7 +44,7 @@ class PhoneNumberMetadata_GT extends PhoneMetadata
         11 => '/^(?=(?:80\d{6}|(?:1\d{3}|[2-7])\d{7})$)(?:(?:19\d{9})$(*MARK:4)|(?:18[01]\d{8})$(*MARK:3))/',
     ];
 
-    protected const NUMBER_FORMAT_CHOICE = '/^(?:(?=(?:[2-8]))(?:(\d{4})(\d{4}))$(*MARK:0)|(?=(?:1))(?:(\d{4})(\d{3})(\d{4}))$(*MARK:1))/';
+    protected const NUMBER_FORMAT_CHOICE = '/^(?|(?=(?:[2-8]))(?:(\d{4})(\d{4}))$(*MARK:0)|(?=(?:1))(?:(\d{4})(\d{3})(\d{4}))$(*MARK:1))/';
 
     protected ?string $internationalPrefix = '00';
 }
