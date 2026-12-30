@@ -18,6 +18,7 @@ use libphonenumber\PhoneNumberUtil;
 use libphonenumber\RegionCode;
 use libphonenumber\ValidationResult;
 use PHPUnit\Framework\TestCase;
+use RuntimeException;
 
 use function array_map;
 use function count;
@@ -569,12 +570,18 @@ class PhoneNumberUtilTest extends TestCase
 
     public function testNormalizeDigitsWithTrailingNewline(): void
     {
-        // The last character and the "\n" stay together as one character.
-        self::assertSame("12\n", PhoneNumberUtil::normalizeDigits("12\n", false));
+        self::assertSame('12', PhoneNumberUtil::normalizeDigits("12\n", false));
         self::assertSame("12\n", PhoneNumberUtil::normalizeDigits("12\n", true));
         // Arabic-Indic digits "١٢".
-        self::assertSame('1', PhoneNumberUtil::normalizeDigits("\xD9\xA1\xD9\xA2\n", false));
-        self::assertSame("1\xD9\xA2\n", PhoneNumberUtil::normalizeDigits("\xD9\xA1\xD9\xA2\n", true));
+        self::assertSame('12', PhoneNumberUtil::normalizeDigits("\xD9\xA1\xD9\xA2\n", false));
+        self::assertSame("12\n", PhoneNumberUtil::normalizeDigits("\xD9\xA1\xD9\xA2\n", true));
+    }
+
+    public function testNormalizeDigitsWithMalformedUtf8(): void
+    {
+        $this->expectException(RuntimeException::class);
+
+        PhoneNumberUtil::normalizeDigits("\xD9", true);
     }
 
     public function testNormaliseStripAlphaCharacters(): void
