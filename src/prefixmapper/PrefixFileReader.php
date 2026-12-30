@@ -99,9 +99,28 @@ class PrefixFileReader
      */
     public function getDescriptionForNumber(PhoneNumber $number, string $language, string $script, string $region): string
     {
-        $phonePrefix = $number->getCountryCode() . PhoneNumberUtil::getInstance()->getNationalSignificantNumber($number);
+        $countryCode = $number->getCountryCode();
+        if ($countryCode === null || $countryCode === 0) {
+            // Without a country calling code, the national number would be read as one.
+            return '';
+        }
+
+        $phoneUtil = PhoneNumberUtil::getInstance();
+        if ($phoneUtil->getRegionCodesForCountryCode($countryCode) === []) {
+            // The start of the national number could complete the calling code of another country: 4 and
+            // 42070313000 would be read as a number of the United Kingdom (44).
+            return '';
+        }
+
+        $phonePrefix = $countryCode . $phoneUtil->getNationalSignificantNumber($number);
 
         $phonePrefixDescriptions = $this->getPhonePrefixDescriptions($phonePrefix, $language, $script, $region);
+
+        // Java chooses the data file of a NANPA number by the number divided by 10,000,000, so it has no
+        // description for a number that does not have ten digits.
+        if ($number->getCountryCode() === 1 && strlen((string) $number->getNationalNumber()) !== 10) {
+            return '';
+        }
 
         $description = ($phonePrefixDescriptions !== null) ? $phonePrefixDescriptions->lookup($number) : null;
         // When a location is not available in the requested language, fall back to English.

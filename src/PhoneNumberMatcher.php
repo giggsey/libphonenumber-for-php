@@ -68,21 +68,24 @@ class PhoneNumberMatcher implements Iterator
      * Chen Li. VLDB J. 12(3): 211-227 (2003).</pre>
      *
      * The string "211-227 (2003)" is not a telephone number.
+     *
+     * This pattern and the ones below use [0-9] because \d also matches the digits of other scripts
+     * here, while it matches ASCII digits only in Java.
      */
-    protected static string $pubPages = '\\d{1,5}-+\\d{1,5}\\s{0,4}\\(\\d{1,4}';
+    protected static string $pubPages = '[0-9]{1,5}-+[0-9]{1,5}[ \\t\\n\\x0B\\f\\r]{0,4}\\([0-9]{1,4}';
 
     /**
      * Matches strings that look like dates using "/" as a separator. Examples 3/10/2011, 31/10/2011 or
      * 08/31/95.
      */
-    protected static string $slashSeparatedDates = '(?:(?:[0-3]?\\d/[01]?\\d)|(?:[01]?\\d/[0-3]?\\d))/(?:[12]\\d)?\\d{2}';
+    protected static string $slashSeparatedDates = '(?:(?:[0-3]?[0-9]/[01]?[0-9])|(?:[01]?[0-9]/[0-3]?[0-9]))/(?:[12][0-9])?[0-9]{2}';
 
     /**
      * Matches timestamps. Examples: "2012-01-02 08:00". Note that the reg-ex does not include the
      * trailing ":\d\d" -- that is covered by timeStampsSuffix.
      */
-    protected static string $timeStamps = '[12]\\d{3}[-/]?[01]\\d[-/]?[0-3]\\d +[0-2]\\d$';
-    protected static string $timeStampsSuffix = ':[0-5]\\d';
+    protected static string $timeStamps = '[12][0-9]{3}[-/]?[01][0-9][-/]?[0-3][0-9] +[0-2][0-9]$';
+    protected static string $timeStampsSuffix = ':[0-5][0-9]';
 
     /**
      * Pattern to check that brackets match. Opening brackets should be closed within a phone number.
@@ -230,6 +233,11 @@ class PhoneNumberMatcher implements Iterator
     protected int $maxTries;
 
     /**
+     * The value of $maxTries to go back to in rewind().
+     */
+    private readonly int $initialMaxTries;
+
+    /**
      * One of:
      *  - NOT_READY
      *  - READY
@@ -240,7 +248,7 @@ class PhoneNumberMatcher implements Iterator
     /**
      * The last successful match, null unless $this->state = READY
      */
-    protected ?PhoneNumberMatch $lastMatch;
+    protected ?PhoneNumberMatch $lastMatch = null;
 
     /**
      * The next index to start searching at. Undefined when $this->state = DONE
@@ -293,6 +301,7 @@ class PhoneNumberMatcher implements Iterator
         $this->preferredRegion = $country;
         $this->leniency = $leniency;
         $this->maxTries = $maxTries;
+        $this->initialMaxTries = $maxTries;
 
         if (static::$initialized === false) {
             static::init();
@@ -581,7 +590,7 @@ class PhoneNumberMatcher implements Iterator
                 // information based on the country code in the phone number, rather than the number itself,
                 // as we do not need to distinguish between different countries with the same country
                 // calling code and this is faster.
-                $region = $util->getRegionCodeForCountryCode($number->getCountryCode());
+                $region = $util->getRegionCodeForCountryCode($number->getCountryCode() ?? 0);
 
                 if ($util->getNddPrefixForRegion($region, true) !== null
                     && is_numeric(mb_substr($normalizedCandidate, $fromIndex, 1))
@@ -704,7 +713,7 @@ class PhoneNumberMatcher implements Iterator
         }
 
         // If this didn't pass, see if there are any alternative formats that match, and try them instead.
-        $alternateFormats = self::getAlternateFormatsForCountry($number->getCountryCode());
+        $alternateFormats = self::getAlternateFormatsForCountry($number->getCountryCode() ?? 0);
 
         $nationalSignificantNumber = $util->getNationalSignificantNumber($number);
         if ($alternateFormats !== null) {
@@ -798,7 +807,7 @@ class PhoneNumberMatcher implements Iterator
             return true;
         }
 
-        $phoneNumberRegion = $util->getRegionCodeForCountryCode($number->getCountryCode());
+        $phoneNumberRegion = $util->getRegionCodeForCountryCode($number->getCountryCode() ?? 0);
         $metadata = $util->getMetadataForRegion($phoneNumberRegion);
         if ($metadata === null) {
             return true;
@@ -822,7 +831,7 @@ class PhoneNumberMatcher implements Iterator
             }
 
             // Normalize the remainder.
-            $rawInputCopy = PhoneNumberUtil::normalizeDigitsOnly($number->getRawInput());
+            $rawInputCopy = PhoneNumberUtil::normalizeDigitsOnly($number->getRawInput() ?? '');
             $rawInput = $rawInputCopy;
             // Check if we found a national prefix and/or carrier code at the start of the raw input, and
             // return the result.
@@ -838,6 +847,11 @@ class PhoneNumberMatcher implements Iterator
 
         if (!in_array($countryCallingCode, $countryCodeSet, true)) {
             return null;
+        }
+
+        // The grouping checks are public, so they can run before any PhoneNumberMatcher was created.
+        if (static::$initialized === false) {
+            static::init();
         }
 
         return static::$metadataSource->getMetadataForNonGeographicalRegion($countryCallingCode);
@@ -875,6 +889,7 @@ class PhoneNumberMatcher implements Iterator
     {
         $this->searchIndex = 0;
         $this->searchByteOffset = 0;
+        $this->maxTries = $this->initialMaxTries;
         $this->next();
     }
 }

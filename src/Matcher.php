@@ -118,9 +118,12 @@ class Matcher
         $escapedPattern = str_replace('/', '\/', $pattern);
 
         return self::$regexCache[$type][$pattern] = match ($type) {
-            'matches' => '/^(?:' . $escapedPattern . ')$/ui',
+            'matches' => '/^(?:' . $escapedPattern . ')\z/ui',
             'lookingAt' => '/^(?:' . $escapedPattern . ')/ui',
-            'replace' => '/' . $escapedPattern . '/x',
+            // A pattern that has a character of more than one byte is searched by character, as in
+            // Java. Searched by bytes, each byte of such a character counts on its own inside a
+            // character class, and the search can replace half of a character of the subject.
+            'replace' => '/' . $escapedPattern . (preg_match('/[^\x00-\x7F]/u', $pattern) === 1 ? '/xu' : '/x'),
             default => '/(?:' . $escapedPattern . ')/ui',
         };
     }
@@ -170,7 +173,19 @@ class Matcher
      */
     public static function replaceAllIn(string $pattern, string $subject, string $replacement): string
     {
-        return preg_replace(self::$regexCache['replace'][$pattern] ?? self::buildRegex('replace', $pattern), $replacement, $subject);
+        return self::replace($pattern, $subject, $replacement, -1);
+    }
+
+    /**
+     * @param int $limit The most replacements to make, or -1 for all of them
+     */
+    private static function replace(string $pattern, string $subject, string $replacement, int $limit): string
+    {
+        $result = preg_replace(self::$regexCache['replace'][$pattern] ?? self::buildRegex('replace', $pattern), $replacement, $subject, $limit);
+
+        // The search by character fails for a subject that is not valid UTF-8. That subject can only
+        // be searched by bytes.
+        return $result ?? preg_replace('/' . str_replace('/', '\/', $pattern) . '/x', $replacement, $subject, $limit);
     }
 
     private static function test(string $type, string $pattern, string $subject): bool
@@ -361,12 +376,12 @@ class Matcher
 
     public function replaceFirst(string $replacement): string
     {
-        return preg_replace(self::regex('replace', $this->pattern), $replacement, $this->subject, 1);
+        return self::replace($this->pattern, $this->subject, $replacement, 1);
     }
 
     public function replaceAll(string $replacement): string
     {
-        return preg_replace(self::regex('replace', $this->pattern), $replacement, $this->subject);
+        return self::replace($this->pattern, $this->subject, $replacement, -1);
     }
 
     public function reset(string $input = ''): static

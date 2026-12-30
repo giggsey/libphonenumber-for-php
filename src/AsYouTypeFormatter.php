@@ -508,9 +508,11 @@ class AsYouTypeFormatter
 
     private function isDigitOrLeadingPlusSign(string $nextChar): bool
     {
-        // An ASCII digit needs no regular expression.
+        // An ASCII digit needs no regular expression. Java takes one UTF-16 code unit at a time. It
+        // finds no digit in the two halves of a character from outside the Basic Multilingual
+        // Plane, which takes four bytes in UTF-8.
         return ctype_digit($nextChar)
-            || preg_match('/' . PhoneNumberUtil::DIGITS . '/' . PhoneNumberUtil::REGEX_FLAGS, $nextChar) === 1
+            || (strlen($nextChar) < 4 && preg_match('/' . PhoneNumberUtil::DIGITS . '/' . PhoneNumberUtil::REGEX_FLAGS, $nextChar) === 1)
             || (mb_strlen($this->accruedInput) === 1 && Matcher::isMatch(PhoneNumberUtil::PLUS_CHARS_PATTERN, $nextChar));
     }
 

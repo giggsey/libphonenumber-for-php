@@ -40,6 +40,8 @@ class PhoneNumberToCarrierMapper
      */
     public static function getInstance(?string $mappingNamespace = __NAMESPACE__ . '\\carrier\\data\\'): PhoneNumberToCarrierMapper
     {
+        $mappingNamespace ??= __NAMESPACE__ . '\\carrier\\data\\';
+
         if (!isset(static::$instance[$mappingNamespace])) {
             static::$instance[$mappingNamespace] = new static($mappingNamespace);
         }

@@ -92,6 +92,16 @@ class ShortNumberInfo
     }
 
     /**
+     * The regions of the country calling code of a number. A number built without one has none.
+     *
+     * @return string[]
+     */
+    private function getRegionCodesForNumber(PhoneNumber $number): array
+    {
+        return $this->getRegionCodesForCountryCode($number->getCountryCode() ?? 0);
+    }
+
+    /**
      * Helper method to check that the country calling code of the number matches the region it's
      * being dialed from.
      */
@@ -101,7 +111,7 @@ class ShortNumberInfo
             return false;
         }
 
-        $regionCodes = $this->getRegionCodesForCountryCode($number->getCountryCode());
+        $regionCodes = $this->getRegionCodesForNumber($number);
 
         return in_array(strtoupper($regionDialingFrom), $regionCodes, true);
     }
@@ -249,7 +259,7 @@ class ShortNumberInfo
      */
     public function isCarrierSpecific(PhoneNumber $number): bool
     {
-        $regionCodes = $this->getRegionCodesForCountryCode($number->getCountryCode());
+        $regionCodes = $this->getRegionCodesForNumber($number);
         $regionCode = $this->getRegionCodeForShortNumberFromRegionList($number, $regionCodes);
         $nationalNumber = $this->getNationalSignificantNumber($number);
         $phoneMetadata = $regionCode === null ? null : $this->getMetadataForRegion($regionCode);
@@ -356,7 +366,7 @@ class ShortNumberInfo
      */
     public function isPossibleShortNumber(PhoneNumber $number): bool
     {
-        $regionCodes = $this->getRegionCodesForCountryCode($number->getCountryCode());
+        $regionCodes = $this->getRegionCodesForNumber($number);
         $shortNumberLength = strlen($this->getNationalSignificantNumber($number));
 
         foreach ($regionCodes as $region) {
@@ -410,7 +420,7 @@ class ShortNumberInfo
      */
     public function isValidShortNumber(PhoneNumber $number): bool
     {
-        $regionCodes = $this->getRegionCodesForCountryCode($number->getCountryCode());
+        $regionCodes = $this->getRegionCodesForNumber($number);
         $regionCode = $this->getRegionCodeForShortNumberFromRegionList($number, $regionCodes);
         if ($regionCode !== null && count($regionCodes) > 1) {
             // If a matching region had been found for the phone number from among two or more regions,
@@ -543,7 +553,7 @@ class ShortNumberInfo
      */
     public function getExpectedCost(PhoneNumber $number): ShortNumberCost
     {
-        $regionCodes = $this->getRegionCodesForCountryCode($number->getCountryCode());
+        $regionCodes = $this->getRegionCodesForNumber($number);
 
         if (count($regionCodes) === 0) {
             return ShortNumberCost::UNKNOWN_COST;
