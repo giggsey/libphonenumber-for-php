@@ -19,8 +19,13 @@ use libphonenumber\RegionCode;
 use libphonenumber\ValidationResult;
 use PHPUnit\Framework\TestCase;
 
+use function array_map;
 use function count;
+use function implode;
+use function mb_chr;
 use function pack;
+use function preg_match_all;
+use function range;
 use function str_repeat;
 
 class PhoneNumberUtilTest extends TestCase
@@ -192,6 +197,11 @@ class PhoneNumberUtilTest extends TestCase
         self::assertNull($this->phoneUtil->getMetadataForRegion('-1'));
     }
 
+    public function testGetMetadataForNonGeographicalRegionForGeoRegion(): void
+    {
+        self::assertNull($this->phoneUtil->getMetadataForNonGeographicalRegion(1));
+    }
+
     public function testGetSupportedTypesForRegion(): void
     {
         self::assertContains(PhoneNumberType::FIXED_LINE, $this->phoneUtil->getSupportedTypesForRegion(RegionCode::BR));
@@ -214,6 +224,8 @@ class PhoneNumberUtilTest extends TestCase
     {
         // No data exists for 999 at all, no types should be returned.
         self::assertCount(0, $this->phoneUtil->getSupportedTypesForNonGeoEntity(999));
+        // The country calling code 1 belongs to geographical regions.
+        self::assertCount(0, $this->phoneUtil->getSupportedTypesForNonGeoEntity(1));
 
         $typesFor979 = $this->phoneUtil->getSupportedTypesForNonGeoEntity(979);
         self::assertContains(PhoneNumberType::PREMIUM_RATE, $typesFor979);
@@ -483,6 +495,7 @@ class PhoneNumberUtilTest extends TestCase
     {
         self::assertEquals(self::$internationalTollFree, $this->phoneUtil->getExampleNumberForNonGeoEntity(800));
         self::assertEquals(self::$universalPremiumRate, $this->phoneUtil->getExampleNumberForNonGeoEntity(979));
+        self::assertNull($this->phoneUtil->getExampleNumberForNonGeoEntity(1));
     }
 
     public function testGetExampleNumberWithoutRegion(): void
@@ -542,6 +555,16 @@ class PhoneNumberUtilTest extends TestCase
             PhoneNumberUtil::normalize($inputNumber),
             'Conversion did not correctly replace non-latin digits'
         );
+    }
+
+    public function testNormalizeDigitsOfEveryScript(): void
+    {
+        // Every character that Character.digit() converts in the Java version, apart from the ASCII digits.
+        $characters = implode('', array_map(mb_chr(...), range(0x80, 0xFFFF)));
+        preg_match_all('/' . PhoneNumberUtil::DIGITS . '/u', $characters, $matches);
+
+        // Each of the 36 sets has its digits from zero to nine in a row.
+        self::assertSame(str_repeat('0123456789', 36), PhoneNumberUtil::normalizeDigitsOnly(implode('', $matches[0])));
     }
 
     public function testNormalizeDigitsWithTrailingNewline(): void
@@ -1768,6 +1791,7 @@ class PhoneNumberUtilTest extends TestCase
         self::assertTrue($this->phoneUtil->isValidNumberForRegion(self::$internationalTollFree, RegionCode::UN001));
         self::assertFalse($this->phoneUtil->isValidNumberForRegion(self::$internationalTollFree, RegionCode::US));
         self::assertFalse($this->phoneUtil->isValidNumberForRegion(self::$internationalTollFree, RegionCode::ZZ));
+        self::assertFalse($this->phoneUtil->isValidNumberForRegion(self::$usNumber, RegionCode::UN001));
 
         $invalidNumber = new PhoneNumber();
         // Invalid country calling codes.
@@ -3110,6 +3134,10 @@ class PhoneNumberUtilTest extends TestCase
                 RegionCode::US
             )
         );
+        // Using Bengali, Devanagari, Myanmar and Thai digits.
+        foreach (['৬৫০ ২৫৩ ০০০০', '६५० २५३ ००००', '၆၅၀ ၂၅၃ ၀၀၀၀', '๖๕๐ ๒๕๓ ๐๐๐๐'] as $number) {
+            self::assertEquals(self::$usNumber, $this->phoneUtil->parse($number, RegionCode::US), $number);
+        }
     }
 
     public function testParseFullwidthPlusAndMultibytePhoneContext(): void
@@ -4230,6 +4258,15 @@ class PhoneNumberUtilTest extends TestCase
             MatchType::SHORT_NSN_MATCH,
             $this->phoneUtil->isNumberMatch($randomNumber, '1-650-253-0000')
         );
+    }
+
+    public function testIsNumberMatchWithAStringBeforeAPhoneNumber(): void
+    {
+        self::assertEquals(MatchType::EXACT_MATCH, $this->phoneUtil->isNumberMatch('+64 3 331 6005', self::$nzNumber));
+        self::assertEquals(MatchType::NSN_MATCH, $this->phoneUtil->isNumberMatch('03 331 6005', self::$nzNumber));
+        self::assertEquals(MatchType::SHORT_NSN_MATCH, $this->phoneUtil->isNumberMatch('331 6005', self::$nzNumber));
+        self::assertEquals(MatchType::NO_MATCH, $this->phoneUtil->isNumberMatch('+64 3 331 6006', self::$nzNumber));
+        self::assertEquals(MatchType::NOT_A_NUMBER, $this->phoneUtil->isNumberMatch('asdfasdf', self::$nzNumber));
     }
 
     public function testIsNumberMatchShortNsnMatches(): void

@@ -228,6 +228,28 @@ class AsYouTypeFormatterTest extends TestCase
         self::assertSame('650 253 2222', $formatter->inputDigit("\xEF\xBC\x92"));
     }
 
+    public function testAYTFFullWidthPlusSign(): void
+    {
+        $formatter = $this->phoneUtil->getAsYouTypeFormatter(RegionCode::CN);
+
+        // A number that starts with a full-width plus sign is not formatted, and the plus sign must stay.
+        // Without it, this US number looks like a Chinese one.
+        self::assertSame('＋', $formatter->inputDigit('＋'));
+        self::assertSame('＋1', $formatter->inputDigit('1'));
+        self::assertSame('＋16', $formatter->inputDigit('6'));
+        self::assertSame('＋165', $formatter->inputDigitAndRememberPosition('5'));
+        self::assertSame(4, $formatter->getRememberedPosition());
+        self::assertSame('＋1650', $formatter->inputDigit('0'));
+        self::assertSame('＋16502', $formatter->inputDigit('2'));
+        self::assertSame('＋165025', $formatter->inputDigit('5'));
+        self::assertSame('＋1650253', $formatter->inputDigit('3'));
+        self::assertSame('＋16502532', $formatter->inputDigit('2'));
+        self::assertSame('＋165025322', $formatter->inputDigit('2'));
+        self::assertSame('＋1650253222', $formatter->inputDigit('2'));
+        self::assertSame('＋16502532222', $formatter->inputDigit('2'));
+        self::assertSame(4, $formatter->getRememberedPosition());
+    }
+
     public function testAYTFUSMobileShortCode(): void
     {
         $formatter = $this->phoneUtil->getAsYouTypeFormatter(RegionCode::US);
