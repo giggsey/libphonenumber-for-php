@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace libphonenumber\Tests\core;
 
+use libphonenumber\CountryCodeToRegionCodeMap;
 use libphonenumber\MultiFileMetadataSourceImpl;
 use libphonenumber\NumberFormat;
 use libphonenumber\NumberParseException;
@@ -460,6 +461,47 @@ class PhoneNumberUtilShortcutsTest extends PhoneNumberUtilShortcutsTestCase
         } finally {
             foreach ($patterns as $pattern => $value) {
                 $class->setStaticPropertyValue($pattern, $value);
+            }
+        }
+    }
+
+    /**
+     * @return array<string,array{bool}>
+     */
+    public static function waysToConstruct(): array
+    {
+        return [
+            'with the constructor of PhoneNumberUtil' => [true],
+            'without the constructor of PhoneNumberUtil' => [false],
+        ];
+    }
+
+    /**
+     * A subclass can have a constructor of its own, and does not have to call the one of
+     * PhoneNumberUtil in it.
+     */
+    #[DataProvider('waysToConstruct')]
+    public function testSubclassWithItsOwnConstructor(bool $callParent): void
+    {
+        $subclass = new PhoneNumberUtilWithOwnConstructor(
+            new MultiFileMetadataSourceImpl(),
+            CountryCodeToRegionCodeMap::COUNTRY_CODE_TO_REGION_CODE_MAP,
+            $callParent,
+        );
+
+        self::assertFalse((new ReflectionProperty(PhoneNumberUtil::class, 'shortcutsAllowed'))->getValue($subclass));
+        $regions = self::$phoneUtil->getSupportedRegions();
+        self::assertSame($regions, (new ReflectionProperty(PhoneNumberUtil::class, 'supportedRegions'))->getValue($subclass));
+        self::assertSame($regions, $subclass->getSupportedRegions());
+
+        foreach ([['020 7031 3000', 'GB'], ['+16502530000', null], ['242 365 1234', 'BS'], ['+800 1234 5678', null], ['12', 'GB']] as [$input, $region]) {
+            $number = $subclass->parse($input, $region);
+            self::assertEquals(self::$phoneUtil->parse($input, $region), $number);
+            self::assertSame(self::$phoneUtil->isValidNumber($number), $subclass->isValidNumber($number));
+            self::assertSame(self::$phoneUtil->getNumberType($number), $subclass->getNumberType($number));
+            self::assertSame(self::$phoneUtil->getRegionCodeForNumber($number), $subclass->getRegionCodeForNumber($number));
+            foreach (PhoneNumberFormat::cases() as $format) {
+                self::assertSame(self::$phoneUtil->format($number, $format), $subclass->format($number, $format));
             }
         }
     }

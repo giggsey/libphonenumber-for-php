@@ -565,9 +565,10 @@ class PhoneNumberUtil
 
     /**
      * Whether to take the shortcuts that get a result with one search instead of many. They skip
-     * methods that a subclass can override, so only this class itself takes them.
+     * methods that a subclass can override, so only this class itself takes them. The constructor
+     * sets it, so a subclass with a constructor of its own that does not call this one takes none.
      */
-    private readonly bool $shortcutsAllowed;
+    private bool $shortcutsAllowed = false;
 
     /**
      * The national number and the metadata that findNumberTypeValue() last found a type for, and
