@@ -123,10 +123,11 @@ class PhoneNumberOfflineGeocoder
             return '';
         }
 
-        return Locale::getDisplayRegion(
-            '-' . $regionCode,
-            $locale
-        );
+        $region = '-' . $regionCode;
+        $displayName = Locale::getDisplayRegion($region, $locale);
+
+        // As in Java, fall back on the English name when the region has no name in the language
+        return $displayName !== '' ? $displayName : Locale::getDisplayRegion($region, 'en');
     }
 
     /**
@@ -163,13 +164,15 @@ class PhoneNumberOfflineGeocoder
         // If the user region matches the number's region, then we just show the lower-level
         // description, if one exists - if no description exists, we will show the region(country) name
         // for the number.
-        $regionCode = $this->phoneUtil->getRegionCodeForNumber($number);
-
-        if ($regionCode === null) {
-            // Invalid number
+        if ($number->getCountryCode() === null) {
+            // Without a country calling code there is nothing to describe
             return '';
         }
 
+        $regionCode = $this->phoneUtil->getRegionCodeForNumber($number);
+
+        // As in Java, a number that is not valid, and so has no region, still gets the description
+        // of its prefix when no user region is given.
         if ($userRegion === null || $userRegion === $regionCode) {
             $languageStr = Locale::getPrimaryLanguage($locale);
             $scriptStr = '';
@@ -196,7 +199,7 @@ class PhoneNumberOfflineGeocoder
             return ($areaDescription !== '') ? $areaDescription : $this->getCountryNameForNumber($number, $locale);
         }
         // Otherwise, we just show the region(country) name for now.
-        return $this->getRegionDisplayName($regionCode, $locale);
+        return $regionCode === null ? '' : $this->getRegionDisplayName($regionCode, $locale);
         // TODO: Concatenate the lower-level and country-name information in an appropriate
         // way for each language.
     }

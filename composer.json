@@ -52,7 +52,7 @@
   },
   "require": {
     "php": "^8.1",
-    "giggsey/locale": "^2.10",
+    "giggsey/locale": "^2.11",
     "symfony/polyfill-mbstring": "^1.31"
   },
   "require-dev": {

@@ -103,6 +103,27 @@ class PhoneNumberMatcherTest extends TestCase
         ));
     }
 
+    public function testAllNumberGroupsRemainGroupedWithoutASymbolAfterTheAreaCode(): void
+    {
+        $number = $this->phoneUtil->parse('+442070313000', null, null, true);
+        $formattedNumberGroups = ['20', '7031', '3000'];
+
+        // The area code and the next group are written together, but the last group is not.
+        self::assertFalse(PhoneNumberMatcher::allNumberGroupsRemainGrouped(
+            $this->phoneUtil,
+            $number,
+            '+44 207031 3000',
+            $formattedNumberGroups
+        ));
+        // Without any symbol in the number, nothing is grouped in another way.
+        self::assertTrue(PhoneNumberMatcher::allNumberGroupsRemainGrouped(
+            $this->phoneUtil,
+            $number,
+            '+44 2070313000',
+            $formattedNumberGroups
+        ));
+    }
+
     public function testContainsOnlyValidXCharsWithoutExtension(): void
     {
         // A number without an extension has an empty extension, so an x that is not followed by any
@@ -1376,6 +1397,9 @@ class PhoneNumberMatcherTest extends TestCase
 
     protected function hasNoMatches(PhoneNumberMatcher $match): bool
     {
+        // valid() is always false before the first rewind() or next().
+        $match->rewind();
+
         return !$match->valid();
     }
 }

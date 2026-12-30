@@ -328,7 +328,7 @@ class PhoneNumber implements Serializable
         return $this->countryCode === $other->countryCode
             && $this->nationalNumber === $other->nationalNumber
             && $this->extension === $other->extension
-            && $this->italianLeadingZero === $other->italianLeadingZero
+            && ($this->italianLeadingZero ?? false) === ($other->italianLeadingZero ?? false)
             && $this->numberOfLeadingZeros === $other->numberOfLeadingZeros
             && $this->rawInput === $other->rawInput
             && $this->countryCodeSource === $other->countryCodeSource
