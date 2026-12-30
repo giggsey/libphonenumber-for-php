@@ -9,6 +9,8 @@ use libphonenumber\PhoneNumberUtil;
 use libphonenumber\RegionCode;
 use PHPUnit\Framework\TestCase;
 
+use function str_split;
+
 class AsYouTypeFormatterTest extends TestCase
 {
     protected PhoneNumberUtil $phoneUtil;
@@ -1296,5 +1298,20 @@ class AsYouTypeFormatterTest extends TestCase
         self::assertSame('040 31', $formatter->inputDigit('1'));
         self::assertSame('040/314', $formatter->inputDigit('4'));
         self::assertSame('040/3140', $formatter->inputDigit('0'));
+    }
+
+    /**
+     * Some people enter the national prefix after the country calling code, e.g. +61 (0)2 3661 8300.
+     */
+    public function testNationalPrefixAfterTheCountryCallingCode(): void
+    {
+        $formatter = $this->phoneUtil->getAsYouTypeFormatter(RegionCode::GB);
+
+        $output = '';
+        foreach (str_split('00610236618300') as $digit) {
+            $output = $formatter->inputDigit($digit);
+        }
+
+        self::assertSame('00 61 0 2 3661 8300', $output);
     }
 }

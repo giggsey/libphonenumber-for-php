@@ -266,7 +266,7 @@ class AsYouTypeFormatter
 
     private function narrowDownPossibleFormats(string $leadingDigits): void
     {
-        $indexOfLeadingDigitsPattern = mb_strlen($leadingDigits) - self::$minLeadingDigitsLength;
+        $indexOfLeadingDigitsPattern = mb_strlen($leadingDigits, 'UTF-8') - self::$minLeadingDigitsLength;
 
         foreach ($this->possibleFormats as $key => $format) {
             if ($format->leadingDigitsPatternSize() === 0) {
@@ -305,7 +305,7 @@ class AsYouTypeFormatter
 
         // No formatting template can be created if the number of digits entered entered so far
         // is longer than the maximum the current formatting rule can accommodate.
-        if ($lengthOfAPhoneNumber < mb_strlen($this->nationalNumber)) {
+        if ($lengthOfAPhoneNumber < mb_strlen($this->nationalNumber, 'UTF-8')) {
             return '';
         }
 
@@ -390,7 +390,7 @@ class AsYouTypeFormatter
     {
         $this->accruedInput .= $nextChar;
         if ($rememberPosition) {
-            $this->originalPosition = mb_strlen($this->accruedInput);
+            $this->originalPosition = mb_strlen($this->accruedInput, 'UTF-8');
         }
         // We do formatting on-the-fly only when each character entered is either a digit, or a plus
         // sign (accepted at the start of the number only).
@@ -424,7 +424,7 @@ class AsYouTypeFormatter
 
         // We start to attempt to format only when at least MIN_LEADING_DIGITS_LENGTH digits (the plus
         // sign is counted as a digit as well for this purpose) have been entered.
-        switch (mb_strlen($this->accruedInputWithoutFormatting)) {
+        switch (mb_strlen($this->accruedInputWithoutFormatting, 'UTF-8')) {
             case 0:
             case 1:
             case 2:
@@ -500,8 +500,8 @@ class AsYouTypeFormatter
             // Remove the previously extracted NDD from prefixBeforeNationalNumber. We cannot simply set
             // it to empty string because people sometimes incorrectly enter national prefix after the
             // country code, e.g. +44 (0)20-1234-5678.
-            $indexOfPreviousNdd = mb_strrpos($this->prefixBeforeNationalNumber, $this->extractedNationalPrefix);
-            $this->prefixBeforeNationalNumber = mb_substr(str_pad($this->prefixBeforeNationalNumber, (int) $indexOfPreviousNdd), 0, (int) $indexOfPreviousNdd);
+            $indexOfPreviousNdd = mb_strrpos($this->prefixBeforeNationalNumber, $this->extractedNationalPrefix, 0, 'UTF-8');
+            $this->prefixBeforeNationalNumber = mb_substr(str_pad($this->prefixBeforeNationalNumber, (int) $indexOfPreviousNdd), 0, (int) $indexOfPreviousNdd, 'UTF-8');
         }
         return ($this->extractedNationalPrefix !== $this->removeNationalPrefixFromNationalNumber());
     }
@@ -513,7 +513,7 @@ class AsYouTypeFormatter
         // Plane, which takes four bytes in UTF-8.
         return ctype_digit($nextChar)
             || (strlen($nextChar) < 4 && preg_match('/' . PhoneNumberUtil::DIGITS . '/' . PhoneNumberUtil::REGEX_FLAGS, $nextChar) === 1)
-            || (mb_strlen($this->accruedInput) === 1 && Matcher::isMatch(PhoneNumberUtil::PLUS_CHARS_PATTERN, $nextChar));
+            || (mb_strlen($this->accruedInput, 'UTF-8') === 1 && Matcher::isMatch(PhoneNumberUtil::PLUS_CHARS_PATTERN, $nextChar));
     }
 
     /**
@@ -562,9 +562,9 @@ class AsYouTypeFormatter
 
         $accruedInputIndex = 0;
         $currentOutputIndex = 0;
-        $currentOutputLength = mb_strlen($this->currentOutput);
+        $currentOutputLength = mb_strlen($this->currentOutput, 'UTF-8');
         while ($accruedInputIndex < $this->positionToRemember && $currentOutputIndex < $currentOutputLength) {
-            if (mb_substr($this->accruedInputWithoutFormatting, $accruedInputIndex, 1) === mb_substr($this->currentOutput, $currentOutputIndex, 1)) {
+            if (mb_substr($this->accruedInputWithoutFormatting, $accruedInputIndex, 1, 'UTF-8') === mb_substr($this->currentOutput, $currentOutputIndex, 1, 'UTF-8')) {
                 $accruedInputIndex++;
             }
             $currentOutputIndex++;
@@ -600,7 +600,7 @@ class AsYouTypeFormatter
     {
         // We start to attempt to format only when at least MIN_LEADING_DIGITS_LENGTH digits of national
         // number (excluding national prefix) have been entered.
-        if (mb_strlen($this->nationalNumber) >= self::$minLeadingDigitsLength) {
+        if (mb_strlen($this->nationalNumber, 'UTF-8') >= self::$minLeadingDigitsLength) {
             $this->getAvailableFormats($this->nationalNumber);
             // See if the accrued digits can be formatted properly already.
             $formattedNumber = $this->attemptToFormatAccruedDigits();
@@ -621,7 +621,7 @@ class AsYouTypeFormatter
     {
         if ($this->nationalNumber !== '') {
             $tempNationalNumber = '';
-            foreach (mb_str_split($this->nationalNumber) as $digit) {
+            foreach (mb_str_split($this->nationalNumber, 1, 'UTF-8') as $digit) {
                 $tempNationalNumber = $this->inputDigitHelper($digit);
             }
             return $this->ableToFormat ? $this->appendNationalNumber($tempNationalNumber) : $this->accruedInput;
@@ -641,7 +641,7 @@ class AsYouTypeFormatter
         // Numbers beginning with 1[01] can only be short/emergency numbers, which don't need the
         // national prefix.
         return ($this->currentMetadata->getCountryCode() === 1) && (str_starts_with($this->nationalNumber, '1'))
-            && (mb_substr($this->nationalNumber, 1, 1) !== '0') && (mb_substr($this->nationalNumber, 1, 1) !== '1');
+            && (mb_substr($this->nationalNumber, 1, 1, 'UTF-8') !== '0') && (mb_substr($this->nationalNumber, 1, 1, 'UTF-8') !== '1');
     }
 
     /**
@@ -664,11 +664,11 @@ class AsYouTypeFormatter
                 // for numbers entered without area code.
                 $this->isCompleteNumber = true;
                 $startOfNationalNumber = $m->end();
-                $this->prefixBeforeNationalNumber .= mb_substr($this->nationalNumber, 0, $startOfNationalNumber);
+                $this->prefixBeforeNationalNumber .= mb_substr($this->nationalNumber, 0, $startOfNationalNumber, 'UTF-8');
             }
         }
-        $nationalPrefix = mb_substr($this->nationalNumber, 0, $startOfNationalNumber);
-        $this->nationalNumber = mb_substr($this->nationalNumber, $startOfNationalNumber);
+        $nationalPrefix = mb_substr($this->nationalNumber, 0, $startOfNationalNumber, 'UTF-8');
+        $this->nationalNumber = mb_substr($this->nationalNumber, $startOfNationalNumber, null, 'UTF-8');
         return $nationalPrefix;
     }
 
@@ -686,8 +686,8 @@ class AsYouTypeFormatter
         if ($iddMatcher !== null) {
             $this->isCompleteNumber = true;
             $startOfCountryCallingCode = $iddMatcher->end();
-            $this->nationalNumber = mb_substr($this->accruedInputWithoutFormatting, $startOfCountryCallingCode);
-            $this->prefixBeforeNationalNumber = mb_substr($this->accruedInputWithoutFormatting, 0, $startOfCountryCallingCode);
+            $this->nationalNumber = mb_substr($this->accruedInputWithoutFormatting, $startOfCountryCallingCode, null, 'UTF-8');
+            $this->prefixBeforeNationalNumber = mb_substr($this->accruedInputWithoutFormatting, 0, $startOfCountryCallingCode, 'UTF-8');
             if (!str_starts_with($this->accruedInputWithoutFormatting, PhoneNumberUtil::PLUS_SIGN)) {
                 $this->prefixBeforeNationalNumber .= self::$separatorBeforeNationalNumber;
             }
@@ -746,7 +746,7 @@ class AsYouTypeFormatter
             $this->nationalNumber .= $normalizedChar;
         }
         if ($rememberPosition) {
-            $this->positionToRemember = mb_strlen($this->accruedInputWithoutFormatting);
+            $this->positionToRemember = mb_strlen($this->accruedInputWithoutFormatting, 'UTF-8');
         }
         return $normalizedChar;
     }
@@ -761,7 +761,7 @@ class AsYouTypeFormatter
             $beforeTheDigit = substr($this->formattingTemplate, 0, $position);
             $this->formattingTemplate = $beforeTheDigit . $nextChar . substr($this->formattingTemplate, $position + strlen(self::$digitPattern));
             // A caller can pass more than one character. Then only the first one is shown for now.
-            return $beforeTheDigit . mb_substr($nextChar, 0, 1);
+            return $beforeTheDigit . mb_substr($nextChar, 0, 1, 'UTF-8');
         }
 
         if (count($this->possibleFormats) === 1 && $this->formattingTemplate !== '') {

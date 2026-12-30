@@ -18,7 +18,6 @@ use function in_array;
 use function is_numeric;
 use function mb_scrub;
 use function mb_strlen;
-use function mb_strpos;
 use function mb_substr;
 use function preg_match;
 use function preg_split;
@@ -28,6 +27,7 @@ use function str_starts_with;
 use function ord;
 use function preg_last_error_msg;
 use function strlen;
+use function strpos;
 use function substr;
 
 /**
@@ -348,7 +348,7 @@ class PhoneNumberMatcher implements Iterator
         $trailingCharsMatcher = new Matcher($pattern, $candidate);
         if ($trailingCharsMatcher->find()) {
             $startChar = $trailingCharsMatcher->start();
-            $candidate = mb_substr($candidate, 0, $startChar);
+            $candidate = mb_substr($candidate, 0, $startChar, 'UTF-8');
         }
         return $candidate;
     }
@@ -519,10 +519,10 @@ class PhoneNumberMatcher implements Iterator
     {
         if ($byteOffset >= $this->knownByteOffset) {
             $characterOffset = $this->knownCharacterOffset
-                + mb_strlen(substr($this->text, $this->knownByteOffset, $byteOffset - $this->knownByteOffset));
+                + mb_strlen(substr($this->text, $this->knownByteOffset, $byteOffset - $this->knownByteOffset), 'UTF-8');
         } else {
             $characterOffset = $this->knownCharacterOffset
-                - mb_strlen(substr($this->text, $byteOffset, $this->knownByteOffset - $byteOffset));
+                - mb_strlen(substr($this->text, $byteOffset, $this->knownByteOffset - $byteOffset), 'UTF-8');
         }
 
         $this->knownByteOffset = $byteOffset;
@@ -536,8 +536,21 @@ class PhoneNumberMatcher implements Iterator
      */
     private function characterAt(int $byteOffset): string
     {
-        // A character takes up to four bytes.
-        return mb_substr(substr($this->text, $byteOffset, 4), 0, 1);
+        if (!isset($this->text[$byteOffset])) {
+            return '';
+        }
+
+        // The text is valid UTF-8, so the first byte of a character tells how many bytes it has. Without
+        // the mbstring extension, mb_substr() raises a notice when the string ends inside a character.
+        $firstByte = ord($this->text[$byteOffset]);
+        $length = match (true) {
+            $firstByte < 0x80 => 1,
+            $firstByte < 0xE0 => 2,
+            $firstByte < 0xF0 => 3,
+            default => 4,
+        };
+
+        return substr($this->text, $byteOffset, $length);
     }
 
     /**
@@ -567,9 +580,9 @@ class PhoneNumberMatcher implements Iterator
         if ($number->getCountryCodeSource() !== CountryCodeSource::FROM_DEFAULT_COUNTRY) {
             // First skip the country code if the normalized candidate contained it.
             $countryCode = (string) $number->getCountryCode();
-            $countryCodeIndex = mb_strpos($normalizedCandidate, $countryCode);
+            $countryCodeIndex = strpos($normalizedCandidate, $countryCode);
             if ($countryCodeIndex !== false) {
-                $fromIndex = $countryCodeIndex + mb_strlen($countryCode);
+                $fromIndex = $countryCodeIndex + strlen($countryCode);
             }
         }
 
@@ -578,14 +591,14 @@ class PhoneNumberMatcher implements Iterator
         foreach ($formattedNumberGroups as $i => $iValue) {
             // Fails if the substring of $normalizedCandidate starting from $fromIndex
             // doesn't contain the consecutive digits in $formattedNumberGroups[$i].
-            $fromIndex = mb_strpos($normalizedCandidate, $iValue, $fromIndex);
+            $fromIndex = strpos($normalizedCandidate, $iValue, $fromIndex);
             if ($fromIndex === false) {
                 return false;
             }
 
             // Moves $fromIndex forward.
-            $fromIndex += mb_strlen($iValue);
-            if ($i === 0 && $fromIndex < mb_strlen($normalizedCandidate)) {
+            $fromIndex += strlen($iValue);
+            if ($i === 0 && $fromIndex < strlen($normalizedCandidate)) {
                 // We are at the position right after the NDC. We get the region used for formatting
                 // information based on the country code in the phone number, rather than the number itself,
                 // as we do not need to distinguish between different countries with the same country
@@ -593,14 +606,14 @@ class PhoneNumberMatcher implements Iterator
                 $region = $util->getRegionCodeForCountryCode($number->getCountryCode() ?? 0);
 
                 if ($util->getNddPrefixForRegion($region, true) !== null
-                    && is_numeric(mb_substr($normalizedCandidate, $fromIndex, 1))
+                    && is_numeric($normalizedCandidate[$fromIndex])
                 ) {
                     // This means there is no formatting symbol after the NDC. In this case, we only
                     // accept the number if there is no formatting symbol at all in the number, except
                     // for extensions. This is only important for countries with national prefixes.
                     $nationalSignificantNumber = $util->getNationalSignificantNumber($number);
                     return str_starts_with(
-                        mb_substr($normalizedCandidate, $fromIndex - mb_strlen($iValue)),
+                        substr($normalizedCandidate, $fromIndex - strlen($iValue)),
                         $nationalSignificantNumber
                     );
                 }
@@ -611,7 +624,7 @@ class PhoneNumberMatcher implements Iterator
         // formatting in-between digits
 
         if ($number->hasExtension()) {
-            return str_contains(mb_substr($normalizedCandidate, $fromIndex), $number->getExtension());
+            return str_contains(substr($normalizedCandidate, $fromIndex), $number->getExtension());
         }
 
         return true;
@@ -681,14 +694,14 @@ class PhoneNumberMatcher implements Iterator
             $rfc3966Format = $util->format($number, PhoneNumberFormat::RFC3966);
             // We remove the extension part from the formatted string before splitting it into different
             // groups.
-            $endIndex = mb_strpos($rfc3966Format, ';');
+            $endIndex = strpos($rfc3966Format, ';');
             if ($endIndex === false) {
-                $endIndex = mb_strlen($rfc3966Format);
+                $endIndex = strlen($rfc3966Format);
             }
 
             // The country-code will have a '-' following it.
-            $startIndex = (int) mb_strpos($rfc3966Format, '-') + 1;
-            return explode('-', mb_substr($rfc3966Format, $startIndex, $endIndex - $startIndex));
+            $startIndex = (int) strpos($rfc3966Format, '-') + 1;
+            return explode('-', substr($rfc3966Format, $startIndex, $endIndex - $startIndex));
         }
 
         // If a format is provided, we format the NSN only, and split that according to the separator.
@@ -739,14 +752,14 @@ class PhoneNumberMatcher implements Iterator
 
     public static function containsMoreThanOneSlashInNationalNumber(PhoneNumber $number, string $candidate): bool
     {
-        $firstSlashInBodyIndex = mb_strpos($candidate, '/');
+        $firstSlashInBodyIndex = strpos($candidate, '/');
         if ($firstSlashInBodyIndex === false) {
             // No slashes, this is okay
             return false;
         }
 
         // Now look for a second one.
-        $secondSlashInBodyIndex = mb_strpos($candidate, '/', $firstSlashInBodyIndex + 1);
+        $secondSlashInBodyIndex = strpos($candidate, '/', $firstSlashInBodyIndex + 1);
         if ($secondSlashInBodyIndex === false) {
             // Only one slash, this is okay
             return false;
@@ -758,11 +771,11 @@ class PhoneNumberMatcher implements Iterator
 
         if ($candidateHasCountryCode
             && PhoneNumberUtil::normalizeDigitsOnly(
-                mb_substr($candidate, 0, $firstSlashInBodyIndex)
+                substr($candidate, 0, $firstSlashInBodyIndex)
             ) === (string) $number->getCountryCode()
         ) {
             // Any more slashes and this is illegal
-            return (str_contains(mb_substr($candidate, $secondSlashInBodyIndex + 1), '/'));
+            return (str_contains(substr($candidate, $secondSlashInBodyIndex + 1), '/'));
         }
 
         return true;
@@ -775,21 +788,21 @@ class PhoneNumberMatcher implements Iterator
         // extension number. We assume a carrier code is more than 1 digit, so the first case has to
         // have more than 1 consecutive 'x' or 'X', whereas the second case can only have exactly 1 'x'
         // or 'X'. We ignore the character if it appears as the last character of the string.
-        $candidateLength = mb_strlen($candidate);
+        $candidateLength = strlen($candidate);
 
         for ($index = 0; $index < $candidateLength - 1; $index++) {
-            $charAtIndex = mb_substr($candidate, $index, 1);
+            $charAtIndex = $candidate[$index];
             if ($charAtIndex === 'x' || $charAtIndex === 'X') {
-                $charAtNextIndex = mb_substr($candidate, $index + 1, 1);
+                $charAtNextIndex = $candidate[$index + 1];
                 if ($charAtNextIndex === 'x' || $charAtNextIndex === 'X') {
                     // This is the carrier code case, in which the 'X's always precede the national
                     // significant number.
                     $index++;
 
-                    if ($util->isNumberMatch($number, mb_substr($candidate, $index)) !== MatchType::NSN_MATCH) {
+                    if ($util->isNumberMatch($number, substr($candidate, $index)) !== MatchType::NSN_MATCH) {
                         return false;
                     }
-                } elseif (PhoneNumberUtil::normalizeDigitsOnly(mb_substr($candidate, $index)) !== ($number->getExtension() ?? '')) {
+                } elseif (PhoneNumberUtil::normalizeDigitsOnly(substr($candidate, $index)) !== ($number->getExtension() ?? '')) {
                     // This is the extension sign case, in which the 'x' or 'X' should always precede the
                     // extension number
                     return false;

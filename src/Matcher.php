@@ -324,10 +324,10 @@ class Matcher
         // Count only the characters between the known position and the new one.
         if ($byteOffset >= $this->knownByteOffset) {
             $charOffset = $this->knownCharOffset
-                + mb_strlen(substr($this->searchSubject(), $this->knownByteOffset, $byteOffset - $this->knownByteOffset));
+                + mb_strlen(substr($this->searchSubject(), $this->knownByteOffset, $byteOffset - $this->knownByteOffset), 'UTF-8');
         } else {
             $charOffset = $this->knownCharOffset
-                - mb_strlen(substr($this->searchSubject(), $byteOffset, $this->knownByteOffset - $byteOffset));
+                - mb_strlen(substr($this->searchSubject(), $byteOffset, $this->knownByteOffset - $byteOffset), 'UTF-8');
         }
 
         $this->knownByteOffset = $byteOffset;
@@ -345,10 +345,10 @@ class Matcher
             return $this->knownByteOffset;
         }
 
-        $prefix = mb_substr($this->searchSubject(), 0, $charOffset);
+        $prefix = mb_substr($this->searchSubject(), 0, $charOffset, 'UTF-8');
         $this->knownByteOffset = strlen($prefix);
         // Not $charOffset: it can be past the end of the subject.
-        $this->knownCharOffset = mb_strlen($prefix);
+        $this->knownCharOffset = mb_strlen($prefix, 'UTF-8');
 
         return $this->knownByteOffset;
     }
