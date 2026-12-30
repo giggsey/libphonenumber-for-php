@@ -363,9 +363,9 @@ class AsYouTypeFormatter
      * Formats a phone number on-the-fly as each digit is entered.
      *
      * @param string $nextChar the most recently entered digit of a phone number. Formatting characters
-     *                         are allowed, but as soon as they are encountered this method foramts the number as entered
-     *                         and not "as you type" anymore. Full width digits and Arabic-indic digits are allowed, and will
-     *                         be shown as they are.
+     *                         are allowed, but as soon as they are encountered this method formats the number as entered
+     *                         and not "as you type" anymore. Full-width and Arabic-Indic digits are accepted. The formatted
+     *                         output may show them as ASCII digits.
      * @return string The partially formatted phone number
      */
     public function inputDigit(string $nextChar): string
