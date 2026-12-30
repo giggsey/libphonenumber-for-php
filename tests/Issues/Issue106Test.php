@@ -6,6 +6,8 @@ namespace libphonenumber\Tests\Issues;
 
 use libphonenumber\geocoding\PhoneNumberOfflineGeocoder;
 use libphonenumber\PhoneNumber;
+use libphonenumber\PhoneNumberUtil;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 use function pack;
@@ -40,5 +42,22 @@ class Issue106Test extends TestCase
             pack('H*', 'e887ba') . pack('H*', 'e58c97'),
             $this->geocoder->getDescriptionForNumber(self::$TW_Number1, 'zh_TW')
         );
+    }
+
+    #[DataProvider('traditionalChineseLocales')]
+    public function testGeocoderFallsBackToChineseMap(string $locale): void
+    {
+        $beijingNumber = PhoneNumberUtil::getInstance()->parse('+861066112345');
+
+        self::assertSame('北京市', $this->geocoder->getDescriptionForNumber($beijingNumber, $locale));
+        self::assertSame('臺北', $this->geocoder->getDescriptionForNumber(self::$TW_Number1, $locale));
+    }
+
+    /** @return iterable<string, array{string}> */
+    public static function traditionalChineseLocales(): iterable
+    {
+        yield 'Taiwan' => ['zh-TW'];
+        yield 'Hong Kong' => ['zh-HK'];
+        yield 'Macao' => ['zh-MO'];
     }
 }
