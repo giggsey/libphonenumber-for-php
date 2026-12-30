@@ -15,6 +15,7 @@ use function array_search;
 use function array_shift;
 use function count;
 use function ctype_digit;
+use function function_exists;
 use function in_array;
 use function is_numeric;
 use function is_string;
@@ -1284,6 +1285,32 @@ class PhoneNumberUtil
     }
 
     /**
+     * Whether a string has at least one character, and only the ASCII digits 0 to 9. The
+     * shortcuts are only for such numbers.
+     *
+     * ctype_digit() answers that for a string, and is the quickest way to ask. composer.json does
+     * not require the ctype extension though, so the library has to work without it: this calls
+     * the function where PHP has it, and otherwise the method below, which answers the same.
+     * With the extension loaded, opcache knows the answer of function_exists() when it compiles
+     * this file, and keeps only the call of ctype_digit().
+     *
+     * RequiredExtensionsTest fails when the source calls a function of an extension that
+     * composer.json does not require, unless the call asks first as this one does.
+     */
+    private static function hasOnlyAsciiDigits(string $string): bool
+    {
+        return function_exists('ctype_digit') ? ctype_digit($string) : self::hasOnlyAsciiDigitsWithoutCtype($string);
+    }
+
+    /**
+     * What ctype_digit() answers for a string, for a PHP that has no ctype extension.
+     */
+    private static function hasOnlyAsciiDigitsWithoutCtype(string $string): bool
+    {
+        return $string !== '' && strspn($string, '0123456789') === strlen($string);
+    }
+
+    /**
      * Finds the type of a number of ASCII digits with one search. The metadata has a regular
      * expression for each length a number can have, with the descriptions that
      * getNumberTypeHelper() checks one at a time, and each description marks the match with the
@@ -1300,7 +1327,7 @@ class PhoneNumberUtil
             return $this->lastTypeValue;
         }
 
-        if (!$this->shortcutsAllowed || ($numberTypePatterns = $metadata->getNumberTypePatterns()) === null || !ctype_digit($nationalNumber)) {
+        if (!$this->shortcutsAllowed || ($numberTypePatterns = $metadata->getNumberTypePatterns()) === null || !self::hasOnlyAsciiDigits($nationalNumber)) {
             return null;
         }
 
@@ -1609,7 +1636,7 @@ class PhoneNumberUtil
         // INTERNATIONAL format instead of using the numberDesc.numberFormats.
         $useInternationalFormats = $numberFormat !== PhoneNumberFormat::NATIONAL && $metadata->intlNumberFormatSize() > 0;
 
-        if ($this->shortcutsAllowed && ctype_digit($number)) {
+        if ($this->shortcutsAllowed && self::hasOnlyAsciiDigits($number)) {
             // The metadata has a regular expression that finds the format for a number of ASCII
             // digits with one search. Each format in it marks the match with its place in the list.
             [$formatChoice, $formats] = $metadata->getNumberFormatChoice($useInternationalFormats);
@@ -1675,7 +1702,7 @@ class PhoneNumberUtil
      */
     private function chooseNationalFormattingPattern(PhoneMetadata $metadata, string $nationalNumber): ?NumberFormat
     {
-        if ($this->shortcutsAllowed && ctype_digit($nationalNumber)) {
+        if ($this->shortcutsAllowed && self::hasOnlyAsciiDigits($nationalNumber)) {
             $formatChoice = $metadata->getNumberFormatChoice(false)[0];
             $result = $formatChoice === null ? false : preg_match($formatChoice, $nationalNumber, $matches);
             if ($result !== false) {
@@ -2142,7 +2169,7 @@ class PhoneNumberUtil
                 return false;
             }
             // Most regions have one prefix, of digits only, and then no regular expression is needed.
-            if (ctype_digit($possibleIddPrefix) ? str_starts_with($digits, $possibleIddPrefix) : Matcher::isLookingAt($possibleIddPrefix, $digits)) {
+            if (self::hasOnlyAsciiDigits($possibleIddPrefix) ? str_starts_with($digits, $possibleIddPrefix) : Matcher::isLookingAt($possibleIddPrefix, $digits)) {
                 return false;
             }
             $normalizedNationalNumber = $digits;

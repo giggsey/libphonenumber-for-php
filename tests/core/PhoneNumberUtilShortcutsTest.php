@@ -172,6 +172,44 @@ class PhoneNumberUtilShortcutsTest extends PhoneNumberUtilShortcutsTestCase
     }
 
     /**
+     * @return array<string,array{string,bool}>
+     */
+    public static function digitsAndOtherStrings(): array
+    {
+        return [
+            'digits' => ['0123456789', true],
+            'one digit' => ['7', true],
+            'nothing' => ['', false],
+            'a letter at the end' => ['123a', false],
+            'a letter at the start' => ['a123', false],
+            'a space' => ['12 34', false],
+            'a line break at the end' => ["1234\n", false],
+            'a plus sign' => ['+1234', false],
+            'a decimal point' => ['12.34', false],
+            'full-width digits' => ['１２３４', false],
+            'Arabic-Indic digits' => ['٣٤٥', false],
+        ];
+    }
+
+    /**
+     * The shortcuts ask one method whether a number has only ASCII digits. It calls ctype_digit()
+     * where PHP has it, and a second method that has to answer the same on a PHP without the
+     * ctype extension.
+     */
+    #[DataProvider('digitsAndOtherStrings')]
+    public function testDigitsCheckWithAndWithoutCtype(string $string, bool $expected): void
+    {
+        $hasOnlyAsciiDigits = new ReflectionMethod(PhoneNumberUtil::class, 'hasOnlyAsciiDigits');
+        $withoutCtype = new ReflectionMethod(PhoneNumberUtil::class, 'hasOnlyAsciiDigitsWithoutCtype');
+
+        self::assertSame($expected, $hasOnlyAsciiDigits->invoke(null, $string));
+        self::assertSame($expected, $withoutCtype->invoke(null, $string));
+        if (function_exists('ctype_digit')) {
+            self::assertSame($expected, ctype_digit($string));
+        }
+    }
+
+    /**
      * With more than one region for a calling code, a number belongs to the first where it has a type.
      */
     public function testRegionComesFromTheLookup(): void
