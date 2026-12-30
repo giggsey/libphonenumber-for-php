@@ -2179,41 +2179,21 @@ class PhoneNumberUtil
 
     public static function normalizeDigits(string $number, bool $keepNonDigits): string
     {
-        // The fast paths give the same result as the loop below. The exception is a string that ends
-        // with "\n": there, the split keeps the last character and the "\n" together.
-        if (!str_ends_with($number, "\n")) {
-            // A single Unicode digit, as AsYouTypeFormatter passes it.
-            if (isset(static::NUMERIC_CHARACTERS[$number])) {
-                return (string) static::NUMERIC_CHARACTERS[$number];
-            }
-            // ASCII input has no characters to map: only the ASCII digits are numeric.
-            if (preg_match('/[^\x00-\x7F]/', $number) !== 1) {
-                return $keepNonDigits ? $number : preg_replace('/[^0-9]+/', '', $number);
-            }
-            if (preg_match('//u', $number) === 1) {
-                // Map each Unicode digit to its ASCII digit. Every other character stays as it is.
-                $normalizedDigits = strtr($number, static::NUMERIC_CHARACTERS);
-
-                return $keepNonDigits ? $normalizedDigits : preg_replace('/[^0-9]+/', '', $normalizedDigits);
-            }
+        // A single Unicode digit, as AsYouTypeFormatter passes it.
+        if (isset(static::NUMERIC_CHARACTERS[$number])) {
+            return (string) static::NUMERIC_CHARACTERS[$number];
         }
-
-        $normalizedDigits = '';
-        $numberAsArray = preg_split('/(?<!^)(?!$)/u', $number);
-        if ($numberAsArray === false) {
+        // ASCII input has no characters to map: only the ASCII digits are numeric.
+        if (preg_match('/[^\x00-\x7F]/', $number) !== 1) {
+            return $keepNonDigits ? $number : preg_replace('/[^0-9]+/', '', $number);
+        }
+        if (preg_match('//u', $number) !== 1) {
             throw new RuntimeException('Error splitting string into characters: ' . preg_last_error_msg());
         }
-        foreach ($numberAsArray as $character) {
-            // Check if we are in the unicode number range
-            if (isset(static::NUMERIC_CHARACTERS[$character])) {
-                $normalizedDigits .= static::NUMERIC_CHARACTERS[$character];
-            } elseif (is_numeric($character)) {
-                $normalizedDigits .= $character;
-            } elseif ($keepNonDigits) {
-                $normalizedDigits .= $character;
-            }
-        }
-        return $normalizedDigits;
+        // Map each Unicode digit to its ASCII digit. Every other character stays as it is.
+        $normalizedDigits = strtr($number, static::NUMERIC_CHARACTERS);
+
+        return $keepNonDigits ? $normalizedDigits : preg_replace('/[^0-9]+/', '', $normalizedDigits);
     }
 
     /**
