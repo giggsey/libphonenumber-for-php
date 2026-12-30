@@ -216,6 +216,11 @@ class PhoneNumberUtilTest extends TestCase
         self::assertContains(PhoneNumberType::MOBILE, $this->phoneUtil->getSupportedTypesForRegion(RegionCode::US));
         self::assertNotContains(PhoneNumberType::FIXED_LINE_OR_MOBILE, $this->phoneUtil->getSupportedTypesForRegion(RegionCode::US));
 
+        // Only ShortNumberInfo has metadata for these types.
+        self::assertNotContains(PhoneNumberType::EMERGENCY, $this->phoneUtil->getSupportedTypesForRegion(RegionCode::US));
+        self::assertNotContains(PhoneNumberType::SHORT_CODE, $this->phoneUtil->getSupportedTypesForRegion(RegionCode::US));
+        self::assertNotContains(PhoneNumberType::STANDARD_RATE, $this->phoneUtil->getSupportedTypesForRegion(RegionCode::US));
+
         // Test the invalid region code.
         self::assertCount(0, $this->phoneUtil->getSupportedTypesForRegion(RegionCode::ZZ));
     }
@@ -231,6 +236,7 @@ class PhoneNumberUtilTest extends TestCase
         self::assertContains(PhoneNumberType::PREMIUM_RATE, $typesFor979);
         self::assertNotContains(PhoneNumberType::MOBILE, $typesFor979);
         self::assertNotContains(PhoneNumberType::UNKNOWN, $typesFor979);
+        self::assertCount(1, $typesFor979);
     }
 
     public function testGetInstanceLoadUSMetadata(): void

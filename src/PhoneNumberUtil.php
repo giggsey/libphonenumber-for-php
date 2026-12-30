@@ -828,6 +828,10 @@ class PhoneNumberUtil
                 // particular number type can't be determined) or UNKNOWN (the non-type).
                 continue;
             }
+            if ($type === PhoneNumberType::EMERGENCY || $type === PhoneNumberType::SHORT_CODE || $type === PhoneNumberType::STANDARD_RATE) {
+                // Only ShortNumberInfo has metadata for these types.
+                continue;
+            }
 
             if (self::descHasData($this->getNumberDescByType($metadata, $type))) {
                 $types[] = $type;
