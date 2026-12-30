@@ -192,6 +192,11 @@ class PhoneNumberUtilTest extends TestCase
         self::assertNull($this->phoneUtil->getMetadataForRegion('-1'));
     }
 
+    public function testGetMetadataForNonGeographicalRegionForGeoRegion(): void
+    {
+        self::assertNull($this->phoneUtil->getMetadataForNonGeographicalRegion(1));
+    }
+
     public function testGetSupportedTypesForRegion(): void
     {
         self::assertContains(PhoneNumberType::FIXED_LINE, $this->phoneUtil->getSupportedTypesForRegion(RegionCode::BR));
@@ -214,6 +219,8 @@ class PhoneNumberUtilTest extends TestCase
     {
         // No data exists for 999 at all, no types should be returned.
         self::assertCount(0, $this->phoneUtil->getSupportedTypesForNonGeoEntity(999));
+        // The country calling code 1 belongs to geographical regions.
+        self::assertCount(0, $this->phoneUtil->getSupportedTypesForNonGeoEntity(1));
 
         $typesFor979 = $this->phoneUtil->getSupportedTypesForNonGeoEntity(979);
         self::assertContains(PhoneNumberType::PREMIUM_RATE, $typesFor979);
@@ -483,6 +490,7 @@ class PhoneNumberUtilTest extends TestCase
     {
         self::assertEquals(self::$internationalTollFree, $this->phoneUtil->getExampleNumberForNonGeoEntity(800));
         self::assertEquals(self::$universalPremiumRate, $this->phoneUtil->getExampleNumberForNonGeoEntity(979));
+        self::assertNull($this->phoneUtil->getExampleNumberForNonGeoEntity(1));
     }
 
     public function testGetExampleNumberWithoutRegion(): void
@@ -1768,6 +1776,7 @@ class PhoneNumberUtilTest extends TestCase
         self::assertTrue($this->phoneUtil->isValidNumberForRegion(self::$internationalTollFree, RegionCode::UN001));
         self::assertFalse($this->phoneUtil->isValidNumberForRegion(self::$internationalTollFree, RegionCode::US));
         self::assertFalse($this->phoneUtil->isValidNumberForRegion(self::$internationalTollFree, RegionCode::ZZ));
+        self::assertFalse($this->phoneUtil->isValidNumberForRegion(self::$usNumber, RegionCode::UN001));
 
         $invalidNumber = new PhoneNumber();
         // Invalid country calling codes.
@@ -4230,6 +4239,15 @@ class PhoneNumberUtilTest extends TestCase
             MatchType::SHORT_NSN_MATCH,
             $this->phoneUtil->isNumberMatch($randomNumber, '1-650-253-0000')
         );
+    }
+
+    public function testIsNumberMatchWithAStringBeforeAPhoneNumber(): void
+    {
+        self::assertEquals(MatchType::EXACT_MATCH, $this->phoneUtil->isNumberMatch('+64 3 331 6005', self::$nzNumber));
+        self::assertEquals(MatchType::NSN_MATCH, $this->phoneUtil->isNumberMatch('03 331 6005', self::$nzNumber));
+        self::assertEquals(MatchType::SHORT_NSN_MATCH, $this->phoneUtil->isNumberMatch('331 6005', self::$nzNumber));
+        self::assertEquals(MatchType::NO_MATCH, $this->phoneUtil->isNumberMatch('+64 3 331 6006', self::$nzNumber));
+        self::assertEquals(MatchType::NOT_A_NUMBER, $this->phoneUtil->isNumberMatch('asdfasdf', self::$nzNumber));
     }
 
     public function testIsNumberMatchShortNsnMatches(): void

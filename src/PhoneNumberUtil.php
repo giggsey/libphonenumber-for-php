@@ -1067,7 +1067,7 @@ class PhoneNumberUtil
 
     public function getMetadataForNonGeographicalRegion(int $countryCallingCode): ?PhoneMetadata
     {
-        if (!isset($this->countryCallingCodeToRegionCodeMap[$countryCallingCode])) {
+        if (!in_array($countryCallingCode, $this->countryCodesForNonGeographicalRegion, true)) {
             return null;
         }
         return $this->metadataSource->getMetadataForNonGeographicalRegion($countryCallingCode);
@@ -3430,6 +3430,10 @@ class PhoneNumberUtil
                 return MatchType::SHORT_NSN_MATCH;
             }
             return MatchType::NO_MATCH;
+        }
+        if (is_string($firstNumberIn) && $secondNumberIn instanceof PhoneNumber) {
+            // The order of the numbers makes no difference to the result.
+            return $this->isNumberMatch($secondNumberIn, $firstNumberIn);
         }
         return MatchType::NOT_A_NUMBER;
     }
