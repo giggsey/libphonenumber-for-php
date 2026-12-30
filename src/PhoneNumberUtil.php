@@ -1790,7 +1790,7 @@ class PhoneNumberUtil
      */
     public function isAlphaNumber(string $number): bool
     {
-        if (strlen($number) > static::MAX_INPUT_STRING_LENGTH) {
+        if (mb_strlen($number, 'UTF-8') > static::MAX_INPUT_STRING_LENGTH) {
             return false;
         }
 
