@@ -44,6 +44,24 @@ object(libphonenumber\PhoneNumber)#31 (9) {
 
 A `NumberParseException` will be thrown if it is unable to obtain a viable number. For example, if the number is too short/long, or the region is invalid. This does not tell you whether the number is valid or not. In order to determine whether the number is valid, it needs to be checked in the validation functions.
 
+The exception messages are in English and may be reworded. To show your own or translated text, use `getReason()`, which returns a `ParseErrorReason` enum. Use the name of the case as the translation key, because it does not change. Do not use its value, which is the English message:
+
+```php
+$messages = [
+    'NOT_A_NUMBER' => "Ceci n'est pas un numéro de téléphone.",
+    'TOO_SHORT' => 'Ce numéro est trop court.',
+    // ...
+];
+
+try {
+    $phoneNumberObject = $phoneNumberUtil->parse($input, 'FR');
+} catch (\libphonenumber\NumberParseException $e) {
+    echo $messages[$e->getReason()?->name] ?? $e->getMessage();
+}
+```
+
+New reasons may be added in later versions, so keep a fallback as shown.
+
 The returned `PhoneNumber` object is used with other functions to provide additional information.
 
 ## Phone Number Information

@@ -1953,29 +1953,20 @@ class PhoneNumberUtil
         }
 
         if (mb_strlen($numberToParse, 'UTF-8') > static::MAX_INPUT_STRING_LENGTH) {
-            throw new NumberParseException(
-                NumberParseException::TOO_LONG,
-                'The string supplied was too long to parse.'
-            );
+            throw NumberParseException::fromReason(ParseErrorReason::INPUT_TOO_LONG);
         }
 
         $nationalNumber = '';
         $this->buildNationalNumberForParsing($numberToParse, $nationalNumber);
 
         if (!static::isViablePhoneNumber($nationalNumber)) {
-            throw new NumberParseException(
-                NumberParseException::NOT_A_NUMBER,
-                'The string supplied did not seem to be a phone number.'
-            );
+            throw NumberParseException::fromReason(ParseErrorReason::NOT_A_NUMBER);
         }
 
         // Check the region supplied is valid, or that the extracted number starts with some sort of +
         // sign so the number's region can be determined.
         if ($checkRegion && !$this->checkRegionForParsing($nationalNumber, $defaultRegion)) {
-            throw new NumberParseException(
-                NumberParseException::INVALID_COUNTRY_CODE,
-                'Missing or invalid default region.'
-            );
+            throw NumberParseException::fromReason(ParseErrorReason::INVALID_DEFAULT_REGION);
         }
 
         if ($keepRawInput) {
@@ -2015,13 +2006,10 @@ class PhoneNumberUtil
                     $phoneNumber
                 );
                 if ($countryCode === 0) {
-                    throw new NumberParseException(
-                        NumberParseException::INVALID_COUNTRY_CODE,
-                        'Could not interpret numbers after plus-sign.'
-                    );
+                    throw NumberParseException::fromReason(ParseErrorReason::UNKNOWN_COUNTRY_CODE_AFTER_PLUS);
                 }
             } else {
-                throw new NumberParseException($e->getErrorType(), $e->getMessage(), $e);
+                throw new NumberParseException($e->getErrorType(), $e->getMessage(), $e, $e->getReason());
             }
         }
         if ($countryCode !== 0) {
@@ -2043,10 +2031,7 @@ class PhoneNumberUtil
             }
         }
         if (strlen($normalizedNationalNumber) < static::MIN_LENGTH_FOR_NSN) {
-            throw new NumberParseException(
-                NumberParseException::TOO_SHORT_NSN,
-                'The string supplied is too short to be a phone number.'
-            );
+            throw NumberParseException::fromReason(ParseErrorReason::TOO_SHORT);
         }
         if ($regionMetadata !== null) {
             $carrierCode = '';
@@ -2067,16 +2052,10 @@ class PhoneNumberUtil
         }
         $lengthOfNationalNumber = strlen($normalizedNationalNumber);
         if ($lengthOfNationalNumber < static::MIN_LENGTH_FOR_NSN) {
-            throw new NumberParseException(
-                NumberParseException::TOO_SHORT_NSN,
-                'The string supplied is too short to be a phone number.'
-            );
+            throw NumberParseException::fromReason(ParseErrorReason::TOO_SHORT);
         }
         if ($lengthOfNationalNumber > static::MAX_LENGTH_FOR_NSN) {
-            throw new NumberParseException(
-                NumberParseException::TOO_LONG,
-                'The string supplied is too long to be a phone number.'
-            );
+            throw NumberParseException::fromReason(ParseErrorReason::TOO_LONG);
         }
         static::setItalianLeadingZerosForPhoneNumber($normalizedNationalNumber, $phoneNumber);
 
@@ -2306,7 +2285,7 @@ class PhoneNumberUtil
         $phoneContext = $this->extractPhoneContext($numberToParse, $indexOfPhoneContext);
 
         if (!$this->isPhoneContextValid($phoneContext)) {
-            throw new NumberParseException(NumberParseException::NOT_A_NUMBER, 'The phone-context value is invalid.');
+            throw NumberParseException::fromReason(ParseErrorReason::INVALID_PHONE_CONTEXT);
         }
 
         if ($phoneContext !== null) {
@@ -2463,10 +2442,7 @@ class PhoneNumberUtil
         }
         if ($countryCodeSource !== CountryCodeSource::FROM_DEFAULT_COUNTRY) {
             if (strlen($fullNumber) <= static::MIN_LENGTH_FOR_NSN) {
-                throw new NumberParseException(
-                    NumberParseException::TOO_SHORT_AFTER_IDD,
-                    'Phone number had an IDD, but after this was not long enough to be a viable phone number.'
-                );
+                throw NumberParseException::fromReason(ParseErrorReason::TOO_SHORT_AFTER_IDD);
             }
             $potentialCountryCode = $this->extractCountryCode($fullNumber, $nationalNumber);
 
@@ -2477,10 +2453,7 @@ class PhoneNumberUtil
 
             // If this fails, they must be using a strange country calling code that we don't recognize,
             // or that doesn't exist.
-            throw new NumberParseException(
-                NumberParseException::INVALID_COUNTRY_CODE,
-                'Country calling code supplied was not recognised.'
-            );
+            throw NumberParseException::fromReason(ParseErrorReason::UNKNOWN_COUNTRY_CODE_AFTER_IDD);
         }
 
         if ($defaultRegionMetadata !== null) {

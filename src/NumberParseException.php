@@ -43,15 +43,39 @@ class NumberParseException extends Exception
 
     protected int $errorType;
 
+    protected ?ParseErrorReason $reason = null;
+
     /**
      * @param int $errorType
      * @param string $message
      */
-    public function __construct($errorType, $message, ?Throwable $previous = null)
+    public function __construct($errorType, $message, ?Throwable $previous = null, ?ParseErrorReason $reason = null)
     {
         parent::__construct($message, $errorType, $previous);
         $this->message = $message;
         $this->errorType = $errorType;
+        $this->reason = $reason;
+    }
+
+    /**
+     * Creates the exception with the error type and the message that belong to the reason.
+     * @internal
+     */
+    public static function fromReason(ParseErrorReason $reason): self
+    {
+        $errorType = match ($reason) {
+            ParseErrorReason::INVALID_DEFAULT_REGION,
+            ParseErrorReason::UNKNOWN_COUNTRY_CODE_AFTER_PLUS,
+            ParseErrorReason::UNKNOWN_COUNTRY_CODE_AFTER_IDD => self::INVALID_COUNTRY_CODE,
+            ParseErrorReason::NOT_A_NUMBER,
+            ParseErrorReason::INVALID_PHONE_CONTEXT => self::NOT_A_NUMBER,
+            ParseErrorReason::TOO_SHORT_AFTER_IDD => self::TOO_SHORT_AFTER_IDD,
+            ParseErrorReason::TOO_SHORT => self::TOO_SHORT_NSN,
+            ParseErrorReason::INPUT_TOO_LONG,
+            ParseErrorReason::TOO_LONG => self::TOO_LONG,
+        };
+
+        return new self($errorType, $reason->value, null, $reason);
     }
 
     /**
@@ -60,6 +84,16 @@ class NumberParseException extends Exception
     public function getErrorType(): int
     {
         return $this->errorType;
+    }
+
+    /**
+     * Returns the exact reason why parsing failed, which is more specific than the error type and does
+     * not depend on the text of the message. Null if the exception was created without a reason, which
+     * PhoneNumberUtil never does.
+     */
+    public function getReason(): ?ParseErrorReason
+    {
+        return $this->reason;
     }
 
     public function __toString(): string
