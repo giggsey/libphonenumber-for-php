@@ -7,6 +7,7 @@ namespace libphonenumber\Tests\core;
 use libphonenumber\PhoneMetadata;
 use libphonenumber\PhoneNumberDesc;
 use PHPUnit\Framework\TestCase;
+use ReflectionProperty;
 
 class PhoneMetadataTest extends TestCase
 {
@@ -102,5 +103,54 @@ class PhoneMetadataTest extends TestCase
         self::assertSame($formats, $metadata->intlNumberFormats());
         self::assertSame($formats[1], $metadata->getIntlNumberFormat(1));
         self::assertSame(2, $metadata->intlNumberFormatSize());
+    }
+
+    /**
+     * PhoneNumberUtil reads the pattern and the possible lengths of the general description without
+     * the description being made.
+     */
+    public function testGeneralDescriptionWithoutMakingIt(): void
+    {
+        $made = new ReflectionProperty(PhoneMetadata::class, 'generalDesc');
+
+        $metadata = new PhoneMetadataWithOtherLookups_GB();
+        self::assertSame('\d{10}', $metadata->getGeneralNationalNumberPattern());
+        self::assertSame([10], $metadata->getGeneralPossibleLengths());
+        self::assertNull($made->getValue($metadata));
+
+        // Once the description is made, it is what counts.
+        $description = $metadata->getGeneralDesc();
+        self::assertNotNull($description);
+        self::assertSame($description->getNationalNumberPattern(), $metadata->getGeneralNationalNumberPattern());
+        self::assertSame($description->getPossibleLength(), $metadata->getGeneralPossibleLengths());
+        $description->setNationalNumberPattern('\d{9}')->setPossibleLength([9]);
+        self::assertSame('\d{9}', $metadata->getGeneralNationalNumberPattern());
+        self::assertSame([9], $metadata->getGeneralPossibleLengths());
+
+        // A description that the constructor made.
+        $metadata = new PhoneMetadataInTheOldFormat_GB();
+        self::assertSame('[27]\d{9}', $metadata->getGeneralNationalNumberPattern());
+        self::assertSame($metadata->getGeneralDesc()?->getPossibleLength(), $metadata->getGeneralPossibleLengths());
+
+        // No description.
+        $metadata = new PhoneMetadata();
+        self::assertSame('', $metadata->getGeneralNationalNumberPattern());
+        self::assertSame([], $metadata->getGeneralPossibleLengths());
+        self::assertNull($made->getValue($metadata));
+
+        // A description without data, and one without a pattern.
+        $metadata = new class extends PhoneMetadata {
+            protected const GENERAL_DESC = [];
+        };
+        self::assertSame('', $metadata->getGeneralNationalNumberPattern());
+        self::assertSame([-1], $metadata->getGeneralPossibleLengths());
+        self::assertSame($metadata->getGeneralDesc()?->getPossibleLength(), $metadata->getGeneralPossibleLengths());
+
+        $metadata = new class extends PhoneMetadata {
+            protected const GENERAL_DESC = [null, '1234', [4, 5], [3]];
+        };
+        self::assertSame('', $metadata->getGeneralNationalNumberPattern());
+        self::assertSame([4, 5], $metadata->getGeneralPossibleLengths());
+        self::assertNull($made->getValue($metadata));
     }
 }
