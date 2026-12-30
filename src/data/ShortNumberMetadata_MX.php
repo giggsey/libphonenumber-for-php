@@ -12,7 +12,6 @@ declare(strict_types=1);
 namespace libphonenumber\data;
 
 use libphonenumber\PhoneMetadata;
-use libphonenumber\PhoneNumberDesc;
 
 /**
  * @internal
@@ -21,34 +20,14 @@ class ShortNumberMetadata_MX extends PhoneMetadata
 {
     protected const ID = 'MX';
     protected const COUNTRY_CODE = 0;
+    protected const GENERAL_DESC = ['[0579]\d{2,4}', null, [3, 4, 5], []];
+    protected const PREMIUM_RATE = ['(?:530\d|776)\d', '7760', [4, 5], []];
+    protected const TOLL_FREE = ['0(?:6[0568]|80)|911', '060', [3], []];
+    protected const EMERGENCY = ['0(?:6[0568]|80)|911', '060', [3], []];
+    protected const SHORT_CODE = ['0[1-9]\d|53053|7766|911', '010', [], []];
+    protected const STANDARD_RATE = [];
+    protected const CARRIER_SPECIFIC = ['0(?:[249]0|[35][01])', '020', [3], []];
+    protected const SMS_SERVICES = [];
 
     protected ?string $internationalPrefix = '';
-
-    public function __construct()
-    {
-        $this->generalDesc = (new PhoneNumberDesc())
-            ->setNationalNumberPattern('[0579]\d{2,4}')
-            ->setPossibleLength([3, 4, 5]);
-        $this->premiumRate = (new PhoneNumberDesc())
-            ->setNationalNumberPattern('(?:530\d|776)\d')
-            ->setExampleNumber('7760')
-            ->setPossibleLength([4, 5]);
-        $this->tollFree = (new PhoneNumberDesc())
-            ->setNationalNumberPattern('0(?:6[0568]|80)|911')
-            ->setExampleNumber('060')
-            ->setPossibleLength([3]);
-        $this->emergency = (new PhoneNumberDesc())
-            ->setNationalNumberPattern('0(?:6[0568]|80)|911')
-            ->setExampleNumber('060')
-            ->setPossibleLength([3]);
-        $this->short_code = (new PhoneNumberDesc())
-            ->setNationalNumberPattern('0[1-9]\d|53053|7766|911')
-            ->setExampleNumber('010');
-        $this->standard_rate = PhoneNumberDesc::empty();
-        $this->carrierSpecific = (new PhoneNumberDesc())
-            ->setNationalNumberPattern('0(?:[249]0|[35][01])')
-            ->setExampleNumber('020')
-            ->setPossibleLength([3]);
-        $this->smsServices = PhoneNumberDesc::empty();
-    }
 }

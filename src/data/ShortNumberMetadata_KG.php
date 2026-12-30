@@ -12,7 +12,6 @@ declare(strict_types=1);
 namespace libphonenumber\data;
 
 use libphonenumber\PhoneMetadata;
-use libphonenumber\PhoneNumberDesc;
 
 /**
  * @internal
@@ -21,34 +20,14 @@ class ShortNumberMetadata_KG extends PhoneMetadata
 {
     protected const ID = 'KG';
     protected const COUNTRY_CODE = 0;
+    protected const GENERAL_DESC = ['[14]\d{2,3}', null, [3, 4], []];
+    protected const PREMIUM_RATE = [];
+    protected const TOLL_FREE = ['10[1-3]', '101', [3], []];
+    protected const EMERGENCY = ['10[1-3]', '101', [3], []];
+    protected const SHORT_CODE = ['10[1-3]|4040', '101', [], []];
+    protected const STANDARD_RATE = [];
+    protected const CARRIER_SPECIFIC = ['404\d', '4040', [4], []];
+    protected const SMS_SERVICES = ['404\d', '4040', [4], []];
 
     protected ?string $internationalPrefix = '';
-
-    public function __construct()
-    {
-        $this->generalDesc = (new PhoneNumberDesc())
-            ->setNationalNumberPattern('[14]\d{2,3}')
-            ->setPossibleLength([3, 4]);
-        $this->premiumRate = PhoneNumberDesc::empty();
-        $this->tollFree = (new PhoneNumberDesc())
-            ->setNationalNumberPattern('10[1-3]')
-            ->setExampleNumber('101')
-            ->setPossibleLength([3]);
-        $this->emergency = (new PhoneNumberDesc())
-            ->setNationalNumberPattern('10[1-3]')
-            ->setExampleNumber('101')
-            ->setPossibleLength([3]);
-        $this->short_code = (new PhoneNumberDesc())
-            ->setNationalNumberPattern('10[1-3]|4040')
-            ->setExampleNumber('101');
-        $this->standard_rate = PhoneNumberDesc::empty();
-        $this->carrierSpecific = (new PhoneNumberDesc())
-            ->setNationalNumberPattern('404\d')
-            ->setExampleNumber('4040')
-            ->setPossibleLength([4]);
-        $this->smsServices = (new PhoneNumberDesc())
-            ->setNationalNumberPattern('404\d')
-            ->setExampleNumber('4040')
-            ->setPossibleLength([4]);
-    }
 }

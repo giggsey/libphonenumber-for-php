@@ -31,12 +31,8 @@ class RegexBasedMatcher implements MatcherAPIInterface
 
     private function match(string $number, string $pattern, bool $allowPrefixMatch): bool
     {
-        $matcher = new Matcher($pattern, $number);
-
-        if (!$matcher->lookingAt()) {
-            return false;
-        }
-
-        return $matcher->matches() ? true : $allowPrefixMatch;
+        // A full match is also a match from the start, so check that first: it is all most callers need.
+        return Matcher::isMatch($pattern, $number)
+            || ($allowPrefixMatch && Matcher::isLookingAt($pattern, $number));
     }
 }

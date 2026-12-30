@@ -7,6 +7,8 @@ namespace libphonenumber\prefixmapper;
 use libphonenumber\PhoneNumber;
 use libphonenumber\PhoneNumberUtil;
 
+use function explode;
+
 /**
  * @internal
  */

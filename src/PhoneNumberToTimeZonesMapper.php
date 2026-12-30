@@ -16,6 +16,7 @@ use InvalidArgumentException;
 use libphonenumber\timezone\data\Map;
 
 use function count;
+use function class_exists;
 
 /**
  * @phpstan-consistent-constructor

@@ -8,6 +8,9 @@ use libphonenumber\PhoneNumber;
 use libphonenumber\PhoneNumberUtil;
 use RuntimeException;
 
+use function get_class;
+use function str_replace;
+
 /**
  * @no-named-arguments
  */

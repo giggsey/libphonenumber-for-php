@@ -16,6 +16,14 @@ namespace libphonenumber;
 
 use RuntimeException;
 
+use function array_flip;
+use function count;
+use function in_array;
+use function min;
+use function str_repeat;
+use function strlen;
+use function strtoupper;
+
 /**
  * @phpstan-consistent-constructor
  * @no-named-arguments
@@ -35,6 +43,13 @@ class ShortNumberInfo
         'CL',
         'NI',
     ];
+
+    /**
+     * The regions with short number metadata, as keys: searching the list of them takes far longer.
+     *
+     * @var array<string,int>|null
+     */
+    private static ?array $supportedRegionsLookup = null;
 
     protected function __construct(
         protected MatcherAPIInterface $matcherAPI,
@@ -125,7 +140,8 @@ class ShortNumberInfo
     {
         $regionCode = strtoupper($regionCode);
 
-        if (!in_array($regionCode, ShortNumbersRegionCodeSet::SHORT_NUMBERS_REGION_CODE_SET, true)) {
+        self::$supportedRegionsLookup ??= array_flip(ShortNumbersRegionCodeSet::SHORT_NUMBERS_REGION_CODE_SET);
+        if (!isset(self::$supportedRegionsLookup[$regionCode])) {
             return null;
         }
 

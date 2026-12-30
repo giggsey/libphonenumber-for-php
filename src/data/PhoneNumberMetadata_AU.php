@@ -11,9 +11,7 @@ declare(strict_types=1);
 
 namespace libphonenumber\data;
 
-use libphonenumber\NumberFormat;
 use libphonenumber\PhoneMetadata;
-use libphonenumber\PhoneNumberDesc;
 
 /**
  * @internal
@@ -24,140 +22,81 @@ class PhoneNumberMetadata_AU extends PhoneMetadata
     protected const COUNTRY_CODE = 61;
     protected const NATIONAL_PREFIX = '0';
 
+    protected const GENERAL_DESC = [
+        '1(?:[0-79]\d{7}(?:\d(?:\d{2})?)?|8[0-24-9]\d{7})|[2-478]\d{8}|1\d{4,7}',
+        null,
+        [5, 6, 7, 8, 9, 10, 12],
+        [],
+    ];
+
+    protected const MOBILE = [
+        '4(?:79[01]|83[0-36-9]|9(?:5[0-3]|6[0-4]))\d{5}|4(?:[0-36]\d|4[047-9]|[58][0-24-9]|7[02-8]|9[0-47-9])\d{6}',
+        '412345678',
+        [9],
+        [],
+    ];
+
+    protected const PREMIUM_RATE = ['190[0-26]\d{6}', '1900123456', [10], []];
+
+    protected const FIXED_LINE = [
+        '(?:(?:241|349)0\d\d|8(?:51(?:0(?:0[03-9]|[12479]\d|3[2-9]|5[0-8]|6[1-9]|8[0-7])|1(?:[0235689]\d|1[0-69]|4[0-589]|7[0-47-9])|2(?:0[0-79]|[18][13579]|2[14-9]|3[0-46-9]|[4-6]\d|7[89]|9[0-4])|[34]\d\d)|91(?:(?:[0-58]\d|6[0135-9])\d|7(?:0[0-24-9]|[1-9]\d)|9(?:[0-46-9]\d|5[0-79]))))\d{3}|(?:2(?:[0-26-9]\d|3[0-8]|4[02-9]|5[0135-9])|3(?:[0-3589]\d|4[0-578]|6[1-9]|7[0-35-9])|7(?:[013-57-9]\d|2[0-8])|8(?:55|6[0-8]|[78]\d|9[02-9]))\d{6}',
+        '212345678',
+        [9],
+        [8],
+    ];
+
+    protected const NUMBER_FORMAT = [
+        ['(\d{2})(\d{3,4})', '$1 $2', ['16'], '0$1', null, false, '0$1 $2'],
+        ['(\d{2})(\d{2})(\d{2})', '$1 $2 $3', ['13'], null, null, false],
+        ['(\d{3})(\d{3})', '$1 $2', ['19'], null, null, false],
+        ['(\d{3})(\d{4})', '$1 $2', ['180', '1802'], null, null, false],
+        ['(\d{4})(\d{3,4})', '$1 $2', ['19'], null, null, false],
+        ['(\d{2})(\d{3})(\d{2,4})', '$1 $2 $3', ['16'], '0$1', null, false, '0$1 $2 $3'],
+        ['(\d{3})(\d{3})(\d{3})', '$1 $2 $3', ['14|4'], '0$1', null, false, '0$1 $2 $3'],
+        ['(\d)(\d{4})(\d{4})', '$1 $2 $3', ['[2378]'], '(0$1)', '$CC ($1)', false, '(0$1) $2 $3'],
+        ['(\d{4})(\d{3})(\d{3})', '$1 $2 $3', ['1(?:30|[89])'], null, null, false],
+        ['(\d{4})(\d{4})(\d{4})', '$1 $2 $3', ['130'], null, null, false],
+    ];
+
+    protected const TOLL_FREE = ['180(?:0\d{3}|2)\d{3}', '1800123456', [7, 10], []];
+    protected const SHARED_COST = ['13(?:00\d{6}(?:\d{2})?|45[0-4]\d{3})|13\d{4}', '1300123456', [6, 8, 10, 12], []];
+    protected const PERSONAL_NUMBER = [];
+    protected const VOIP = ['14(?:5(?:1[0458]|[23][458])|71\d)\d{4}', '147101234', [9], []];
+    protected const PAGER = ['163\d{2,6}', '1631234', [5, 6, 7, 8, 9], []];
+    protected const UAN = [];
+    protected const VOICEMAIL = [];
+
+    protected const NO_INTERNATIONAL_DIALLING = [
+        '1(?:3(?:00\d{5}|45[0-4])|802)\d{3}|1[38]00\d{6}|13\d{4}',
+        null,
+        [6, 7, 8, 10, 12],
+        [],
+    ];
+
+    protected const INTL_NUMBER_FORMAT = [
+        ['(\d{2})(\d{3,4})', '$1 $2', ['16'], '0$1', null, false],
+        ['(\d{2})(\d{3})(\d{2,4})', '$1 $2 $3', ['16'], '0$1', null, false],
+        ['(\d{3})(\d{3})(\d{3})', '$1 $2 $3', ['14|4'], '0$1', null, false],
+        ['(\d)(\d{4})(\d{4})', '$1 $2 $3', ['[2378]'], '(0$1)', '$CC ($1)', false],
+        ['(\d{4})(\d{3})(\d{3})', '$1 $2 $3', ['1(?:30|[89])'], null, null, false],
+    ];
+
+    protected const NUMBER_TYPE_PATTERNS = [
+        5 => '/^(?=(?:1(?:[0-79]\d{7}(?:\d(?:\d{2})?)?|8[0-24-9]\d{7})|[2-478]\d{8}|1\d{4,7})$)(?:(?:163\d{2,6})$(*MARK:8))/',
+        6 => '/^(?=(?:1(?:[0-79]\d{7}(?:\d(?:\d{2})?)?|8[0-24-9]\d{7})|[2-478]\d{8}|1\d{4,7})$)(?:(?:13(?:00\d{6}(?:\d{2})?|45[0-4]\d{3})|13\d{4})$(*MARK:5)|(?:163\d{2,6})$(*MARK:8))/',
+        7 => '/^(?=(?:1(?:[0-79]\d{7}(?:\d(?:\d{2})?)?|8[0-24-9]\d{7})|[2-478]\d{8}|1\d{4,7})$)(?:(?:180(?:0\d{3}|2)\d{3})$(*MARK:3)|(?:163\d{2,6})$(*MARK:8))/',
+        8 => '/^(?=(?:1(?:[0-79]\d{7}(?:\d(?:\d{2})?)?|8[0-24-9]\d{7})|[2-478]\d{8}|1\d{4,7})$)(?:(?:13(?:00\d{6}(?:\d{2})?|45[0-4]\d{3})|13\d{4})$(*MARK:5)|(?:163\d{2,6})$(*MARK:8))/',
+        9 => '/^(?=(?:1(?:[0-79]\d{7}(?:\d(?:\d{2})?)?|8[0-24-9]\d{7})|[2-478]\d{8}|1\d{4,7})$)(?:(?:14(?:5(?:1[0458]|[23][458])|71\d)\d{4})$(*MARK:6)|(?:163\d{2,6})$(*MARK:8)|(?=(?:(?:(?:241|349)0\d\d|8(?:51(?:0(?:0[03-9]|[12479]\d|3[2-9]|5[0-8]|6[1-9]|8[0-7])|1(?:[0235689]\d|1[0-69]|4[0-589]|7[0-47-9])|2(?:0[0-79]|[18][13579]|2[14-9]|3[0-46-9]|[4-6]\d|7[89]|9[0-4])|[34]\d\d)|91(?:(?:[0-58]\d|6[0135-9])\d|7(?:0[0-24-9]|[1-9]\d)|9(?:[0-46-9]\d|5[0-79]))))\d{3}|(?:2(?:[0-26-9]\d|3[0-8]|4[02-9]|5[0135-9])|3(?:[0-3589]\d|4[0-578]|6[1-9]|7[0-35-9])|7(?:[013-57-9]\d|2[0-8])|8(?:55|6[0-8]|[78]\d|9[02-9]))\d{6})$)(?:4(?:79[01]|83[0-36-9]|9(?:5[0-3]|6[0-4]))\d{5}|4(?:[0-36]\d|4[047-9]|[58][0-24-9]|7[02-8]|9[0-47-9])\d{6})$(*MARK:2)|(?:(?:(?:241|349)0\d\d|8(?:51(?:0(?:0[03-9]|[12479]\d|3[2-9]|5[0-8]|6[1-9]|8[0-7])|1(?:[0235689]\d|1[0-69]|4[0-589]|7[0-47-9])|2(?:0[0-79]|[18][13579]|2[14-9]|3[0-46-9]|[4-6]\d|7[89]|9[0-4])|[34]\d\d)|91(?:(?:[0-58]\d|6[0135-9])\d|7(?:0[0-24-9]|[1-9]\d)|9(?:[0-46-9]\d|5[0-79]))))\d{3}|(?:2(?:[0-26-9]\d|3[0-8]|4[02-9]|5[0135-9])|3(?:[0-3589]\d|4[0-578]|6[1-9]|7[0-35-9])|7(?:[013-57-9]\d|2[0-8])|8(?:55|6[0-8]|[78]\d|9[02-9]))\d{6})$(*MARK:0)|(?:4(?:79[01]|83[0-36-9]|9(?:5[0-3]|6[0-4]))\d{5}|4(?:[0-36]\d|4[047-9]|[58][0-24-9]|7[02-8]|9[0-47-9])\d{6})$(*MARK:1))/',
+        10 => '/^(?=(?:1(?:[0-79]\d{7}(?:\d(?:\d{2})?)?|8[0-24-9]\d{7})|[2-478]\d{8}|1\d{4,7})$)(?:(?:190[0-26]\d{6})$(*MARK:4)|(?:180(?:0\d{3}|2)\d{3})$(*MARK:3)|(?:13(?:00\d{6}(?:\d{2})?|45[0-4]\d{3})|13\d{4})$(*MARK:5))/',
+        12 => '/^(?=(?:1(?:[0-79]\d{7}(?:\d(?:\d{2})?)?|8[0-24-9]\d{7})|[2-478]\d{8}|1\d{4,7})$)(?:(?:13(?:00\d{6}(?:\d{2})?|45[0-4]\d{3})|13\d{4})$(*MARK:5))/',
+    ];
+
+    protected const NUMBER_FORMAT_CHOICE = '/^(?:(?=(?:16))(?:(\d{2})(\d{3,4}))$(*MARK:0)|(?=(?:13))(?:(\d{2})(\d{2})(\d{2}))$(*MARK:1)|(?=(?:19))(?:(\d{3})(\d{3}))$(*MARK:2)|(?=(?:1802))(?:(\d{3})(\d{4}))$(*MARK:3)|(?=(?:19))(?:(\d{4})(\d{3,4}))$(*MARK:4)|(?=(?:16))(?:(\d{2})(\d{3})(\d{2,4}))$(*MARK:5)|(?=(?:14|4))(?:(\d{3})(\d{3})(\d{3}))$(*MARK:6)|(?=(?:[2378]))(?:(\d)(\d{4})(\d{4}))$(*MARK:7)|(?=(?:1(?:30|[89])))(?:(\d{4})(\d{3})(\d{3}))$(*MARK:8)|(?=(?:130))(?:(\d{4})(\d{4})(\d{4}))$(*MARK:9))/';
+    protected const INTL_NUMBER_FORMAT_CHOICE = '/^(?:(?=(?:16))(?:(\d{2})(\d{3,4}))$(*MARK:0)|(?=(?:16))(?:(\d{2})(\d{3})(\d{2,4}))$(*MARK:1)|(?=(?:14|4))(?:(\d{3})(\d{3})(\d{3}))$(*MARK:2)|(?=(?:[2378]))(?:(\d)(\d{4})(\d{4}))$(*MARK:3)|(?=(?:1(?:30|[89])))(?:(\d{4})(\d{3})(\d{3}))$(*MARK:4))/';
+
     protected ?string $nationalPrefixForParsing = '(183[12])|0';
     protected ?string $internationalPrefix = '001[14-689]|14(?:1[14]|34|4[17]|[56]6|7[47]|88)0011';
     protected ?string $preferredInternationalPrefix = '0011';
     protected bool $mainCountryForCode = true;
     protected bool $mobileNumberPortableRegion = true;
-
-    public function __construct()
-    {
-        $this->generalDesc = (new PhoneNumberDesc())
-            ->setNationalNumberPattern('1(?:[0-79]\d{7}(?:\d(?:\d{2})?)?|8[0-24-9]\d{7})|[2-478]\d{8}|1\d{4,7}')
-            ->setPossibleLength([5, 6, 7, 8, 9, 10, 12]);
-        $this->mobile = (new PhoneNumberDesc())
-            ->setNationalNumberPattern('4(?:79[01]|83[0-36-9]|9(?:5[0-3]|6[0-4]))\d{5}|4(?:[0-36]\d|4[047-9]|[58][0-24-9]|7[02-8]|9[0-47-9])\d{6}')
-            ->setExampleNumber('412345678')
-            ->setPossibleLength([9]);
-        $this->premiumRate = (new PhoneNumberDesc())
-            ->setNationalNumberPattern('190[0-26]\d{6}')
-            ->setExampleNumber('1900123456')
-            ->setPossibleLength([10]);
-        $this->fixedLine = (new PhoneNumberDesc())
-            ->setNationalNumberPattern('(?:(?:241|349)0\d\d|8(?:51(?:0(?:0[03-9]|[12479]\d|3[2-9]|5[0-8]|6[1-9]|8[0-7])|1(?:[0235689]\d|1[0-69]|4[0-589]|7[0-47-9])|2(?:0[0-79]|[18][13579]|2[14-9]|3[0-46-9]|[4-6]\d|7[89]|9[0-4])|[34]\d\d)|91(?:(?:[0-58]\d|6[0135-9])\d|7(?:0[0-24-9]|[1-9]\d)|9(?:[0-46-9]\d|5[0-79]))))\d{3}|(?:2(?:[0-26-9]\d|3[0-8]|4[02-9]|5[0135-9])|3(?:[0-3589]\d|4[0-578]|6[1-9]|7[0-35-9])|7(?:[013-57-9]\d|2[0-8])|8(?:55|6[0-8]|[78]\d|9[02-9]))\d{6}')
-            ->setExampleNumber('212345678')
-            ->setPossibleLengthLocalOnly([8])
-            ->setPossibleLength([9]);
-        $this->numberFormat = [
-            (new NumberFormat())
-                ->setPattern('(\d{2})(\d{3,4})')
-                ->setFormat('$1 $2')
-                ->setLeadingDigitsPattern(['16'])
-                ->setNationalPrefixFormattingRule('0$1')
-                ->setNationalPrefixOptionalWhenFormatting(false),
-            (new NumberFormat())
-                ->setPattern('(\d{2})(\d{2})(\d{2})')
-                ->setFormat('$1 $2 $3')
-                ->setLeadingDigitsPattern(['13'])
-                ->setNationalPrefixOptionalWhenFormatting(false),
-            (new NumberFormat())
-                ->setPattern('(\d{3})(\d{3})')
-                ->setFormat('$1 $2')
-                ->setLeadingDigitsPattern(['19'])
-                ->setNationalPrefixOptionalWhenFormatting(false),
-            (new NumberFormat())
-                ->setPattern('(\d{3})(\d{4})')
-                ->setFormat('$1 $2')
-                ->setLeadingDigitsPattern(['180', '1802'])
-                ->setNationalPrefixOptionalWhenFormatting(false),
-            (new NumberFormat())
-                ->setPattern('(\d{4})(\d{3,4})')
-                ->setFormat('$1 $2')
-                ->setLeadingDigitsPattern(['19'])
-                ->setNationalPrefixOptionalWhenFormatting(false),
-            (new NumberFormat())
-                ->setPattern('(\d{2})(\d{3})(\d{2,4})')
-                ->setFormat('$1 $2 $3')
-                ->setLeadingDigitsPattern(['16'])
-                ->setNationalPrefixFormattingRule('0$1')
-                ->setNationalPrefixOptionalWhenFormatting(false),
-            (new NumberFormat())
-                ->setPattern('(\d{3})(\d{3})(\d{3})')
-                ->setFormat('$1 $2 $3')
-                ->setLeadingDigitsPattern(['14|4'])
-                ->setNationalPrefixFormattingRule('0$1')
-                ->setNationalPrefixOptionalWhenFormatting(false),
-            (new NumberFormat())
-                ->setPattern('(\d)(\d{4})(\d{4})')
-                ->setFormat('$1 $2 $3')
-                ->setLeadingDigitsPattern(['[2378]'])
-                ->setNationalPrefixFormattingRule('(0$1)')
-                ->setDomesticCarrierCodeFormattingRule('$CC ($1)')
-                ->setNationalPrefixOptionalWhenFormatting(false),
-            (new NumberFormat())
-                ->setPattern('(\d{4})(\d{3})(\d{3})')
-                ->setFormat('$1 $2 $3')
-                ->setLeadingDigitsPattern(['1(?:30|[89])'])
-                ->setNationalPrefixOptionalWhenFormatting(false),
-            (new NumberFormat())
-                ->setPattern('(\d{4})(\d{4})(\d{4})')
-                ->setFormat('$1 $2 $3')
-                ->setLeadingDigitsPattern(['130'])
-                ->setNationalPrefixOptionalWhenFormatting(false),
-        ];
-        $this->tollFree = (new PhoneNumberDesc())
-            ->setNationalNumberPattern('180(?:0\d{3}|2)\d{3}')
-            ->setExampleNumber('1800123456')
-            ->setPossibleLength([7, 10]);
-        $this->sharedCost = (new PhoneNumberDesc())
-            ->setNationalNumberPattern('13(?:00\d{6}(?:\d{2})?|45[0-4]\d{3})|13\d{4}')
-            ->setExampleNumber('1300123456')
-            ->setPossibleLength([6, 8, 10, 12]);
-        $this->personalNumber = PhoneNumberDesc::empty();
-        $this->voip = (new PhoneNumberDesc())
-            ->setNationalNumberPattern('14(?:5(?:1[0458]|[23][458])|71\d)\d{4}')
-            ->setExampleNumber('147101234')
-            ->setPossibleLength([9]);
-        $this->pager = (new PhoneNumberDesc())
-            ->setNationalNumberPattern('163\d{2,6}')
-            ->setExampleNumber('1631234')
-            ->setPossibleLength([5, 6, 7, 8, 9]);
-        $this->uan = PhoneNumberDesc::empty();
-        $this->voicemail = PhoneNumberDesc::empty();
-        $this->noInternationalDialling = (new PhoneNumberDesc())
-            ->setNationalNumberPattern('1(?:3(?:00\d{5}|45[0-4])|802)\d{3}|1[38]00\d{6}|13\d{4}')
-            ->setPossibleLength([6, 7, 8, 10, 12]);
-        $this->intlNumberFormat = [
-            (new NumberFormat())
-                ->setPattern('(\d{2})(\d{3,4})')
-                ->setFormat('$1 $2')
-                ->setLeadingDigitsPattern(['16'])
-                ->setNationalPrefixFormattingRule('0$1')
-                ->setNationalPrefixOptionalWhenFormatting(false),
-            (new NumberFormat())
-                ->setPattern('(\d{2})(\d{3})(\d{2,4})')
-                ->setFormat('$1 $2 $3')
-                ->setLeadingDigitsPattern(['16'])
-                ->setNationalPrefixFormattingRule('0$1')
-                ->setNationalPrefixOptionalWhenFormatting(false),
-            (new NumberFormat())
-                ->setPattern('(\d{3})(\d{3})(\d{3})')
-                ->setFormat('$1 $2 $3')
-                ->setLeadingDigitsPattern(['14|4'])
-                ->setNationalPrefixFormattingRule('0$1')
-                ->setNationalPrefixOptionalWhenFormatting(false),
-            (new NumberFormat())
-                ->setPattern('(\d)(\d{4})(\d{4})')
-                ->setFormat('$1 $2 $3')
-                ->setLeadingDigitsPattern(['[2378]'])
-                ->setNationalPrefixFormattingRule('(0$1)')
-                ->setDomesticCarrierCodeFormattingRule('$CC ($1)')
-                ->setNationalPrefixOptionalWhenFormatting(false),
-            (new NumberFormat())
-                ->setPattern('(\d{4})(\d{3})(\d{3})')
-                ->setFormat('$1 $2 $3')
-                ->setLeadingDigitsPattern(['1(?:30|[89])'])
-                ->setNationalPrefixOptionalWhenFormatting(false),
-        ];
-    }
 }

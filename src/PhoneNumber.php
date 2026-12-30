@@ -6,6 +6,10 @@ namespace libphonenumber;
 
 use Serializable;
 
+use function is_int;
+use function serialize;
+use function unserialize;
+
 /**
  * It is not recommended to create PhoneNumber objects directly, instead you should
  * use PhoneNumberUtil::parse() to parse the number and return a PhoneNumber object

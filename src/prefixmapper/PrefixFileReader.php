@@ -8,6 +8,8 @@ use libphonenumber\PhoneNumber;
 use libphonenumber\PhoneNumberUtil;
 use InvalidArgumentException;
 
+use function class_exists;
+
 /**
  * A helper class doing file handling and lookup of phone number prefix mappings.
  *

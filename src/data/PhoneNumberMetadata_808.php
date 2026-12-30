@@ -11,9 +11,7 @@ declare(strict_types=1);
 
 namespace libphonenumber\data;
 
-use libphonenumber\NumberFormat;
 use libphonenumber\PhoneMetadata;
-use libphonenumber\PhoneNumberDesc;
 
 /**
  * @internal
@@ -22,34 +20,22 @@ class PhoneNumberMetadata_808 extends PhoneMetadata
 {
     protected const ID = '001';
     protected const COUNTRY_CODE = 808;
+    protected const GENERAL_DESC = ['[1-9]\d{7}', null, [8], []];
+    protected const MOBILE = [];
+    protected const PREMIUM_RATE = [];
+    protected const FIXED_LINE = [];
+    protected const NUMBER_FORMAT = [['(\d{4})(\d{4})', '$1 $2', ['[1-9]'], null, null, false]];
+    protected const TOLL_FREE = [];
+    protected const SHARED_COST = ['[1-9]\d{7}', '12345678', [], []];
+    protected const PERSONAL_NUMBER = [];
+    protected const VOIP = [];
+    protected const PAGER = [];
+    protected const UAN = [];
+    protected const VOICEMAIL = [];
+    protected const NO_INTERNATIONAL_DIALLING = [];
+    protected const NUMBER_TYPE_PATTERNS = [8 => '/^(?=(?:[1-9]\d{7})$)(?:(?:[1-9]\d{7})$(*MARK:5))/'];
+    protected const NUMBER_FORMAT_CHOICE = '/^(?:(?=(?:[1-9]))(?:(\d{4})(\d{4}))$(*MARK:0))/';
 
     protected ?string $internationalPrefix = '';
     protected bool $sameMobileAndFixedLinePattern = true;
-
-    public function __construct()
-    {
-        $this->generalDesc = (new PhoneNumberDesc())
-            ->setNationalNumberPattern('[1-9]\d{7}')
-            ->setPossibleLength([8]);
-        $this->mobile = PhoneNumberDesc::empty();
-        $this->premiumRate = PhoneNumberDesc::empty();
-        $this->fixedLine = PhoneNumberDesc::empty();
-        $this->numberFormat = [
-            (new NumberFormat())
-                ->setPattern('(\d{4})(\d{4})')
-                ->setFormat('$1 $2')
-                ->setLeadingDigitsPattern(['[1-9]'])
-                ->setNationalPrefixOptionalWhenFormatting(false),
-        ];
-        $this->tollFree = PhoneNumberDesc::empty();
-        $this->sharedCost = (new PhoneNumberDesc())
-            ->setNationalNumberPattern('[1-9]\d{7}')
-            ->setExampleNumber('12345678');
-        $this->personalNumber = PhoneNumberDesc::empty();
-        $this->voip = PhoneNumberDesc::empty();
-        $this->pager = PhoneNumberDesc::empty();
-        $this->uan = PhoneNumberDesc::empty();
-        $this->voicemail = PhoneNumberDesc::empty();
-        $this->noInternationalDialling = PhoneNumberDesc::empty();
-    }
 }

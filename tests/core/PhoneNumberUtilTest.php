@@ -2609,6 +2609,38 @@ class PhoneNumberUtilTest extends TestCase
         self::assertEquals('5315123', $numberToStrip);
     }
 
+    /**
+     * A valid number keeps its national prefix when the number without it is not valid. Valid means
+     * the complete number, not only the start of it.
+     */
+    public function testMaybeStripNationalPrefixChecksCompleteNumbers(): void
+    {
+        $metadata = new class extends PhoneMetadata {
+            protected const GENERAL_DESC = ['\\d{4,6}', null, [4, 5, 6], []];
+            protected ?string $nationalPrefixForParsing = '34';
+        };
+        $carrierCode = '';
+
+        $number = '3412345678';
+        self::assertTrue($this->phoneUtil->maybeStripNationalPrefixAndCarrierCode($number, $metadata, $carrierCode));
+        self::assertSame('12345678', $number);
+
+        $metadata = new class extends PhoneMetadata {
+            protected const GENERAL_DESC = ['\\d{4,6}', null, [4, 5, 6], []];
+            protected ?string $nationalPrefixForParsing = '0(\\d{2})';
+            protected ?string $nationalPrefixTransformRule = '5${1}5';
+        };
+
+        // It would become 5125345.
+        $number = '012345';
+        self::assertFalse($this->phoneUtil->maybeStripNationalPrefixAndCarrierCode($number, $metadata, $carrierCode));
+        self::assertSame('012345', $number);
+
+        $number = '01234567';
+        self::assertTrue($this->phoneUtil->maybeStripNationalPrefixAndCarrierCode($number, $metadata, $carrierCode));
+        self::assertSame('512534567', $number);
+    }
+
     public function testMaybeStripInternationalPrefix(): void
     {
         $internationalPrefix = '00[39]';
@@ -2855,6 +2887,31 @@ class PhoneNumberUtilTest extends TestCase
         } catch (NumberParseException $e) {
             self::fail('Should not have thrown an exception: ' . $e->getMessage());
         }
+    }
+
+    /**
+     * The digits of the country calling code can also be the start of a national number. They are
+     * taken off when that makes a valid number of one that is not, and then the complete number.
+     */
+    public function testMaybeExtractCountryCodeChecksCompleteNumbers(): void
+    {
+        $metadata = new class extends PhoneMetadata {
+            protected const COUNTRY_CODE = 44;
+            protected const GENERAL_DESC = ['2\\d{3}', null, [4, 10], []];
+            protected ?string $internationalPrefix = '00';
+        };
+
+        $number = new PhoneNumber();
+        $nationalNumber = '';
+        self::assertSame(44, $this->phoneUtil->maybeExtractCountryCode('442345', $metadata, $nationalNumber, true, $number));
+        self::assertSame('2345', $nationalNumber);
+        self::assertSame(CountryCodeSource::FROM_NUMBER_WITHOUT_PLUS_SIGN, $number->getCountryCodeSource());
+
+        // Without the 44 this only starts with a valid number.
+        $nationalNumber = '';
+        self::assertSame(0, $this->phoneUtil->maybeExtractCountryCode('4423456', $metadata, $nationalNumber, true, $number));
+        self::assertSame('', $nationalNumber);
+        self::assertSame(CountryCodeSource::FROM_DEFAULT_COUNTRY, $number->getCountryCodeSource());
     }
 
     public function testParseNationalNumber(): void

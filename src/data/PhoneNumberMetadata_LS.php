@@ -11,9 +11,7 @@ declare(strict_types=1);
 
 namespace libphonenumber\data;
 
-use libphonenumber\NumberFormat;
 use libphonenumber\PhoneMetadata;
-use libphonenumber\PhoneNumberDesc;
 
 /**
  * @internal
@@ -22,37 +20,25 @@ class PhoneNumberMetadata_LS extends PhoneMetadata
 {
     protected const ID = 'LS';
     protected const COUNTRY_CODE = 266;
+    protected const GENERAL_DESC = ['(?:[256]\d\d|800)\d{5}', null, [8], []];
+    protected const MOBILE = ['[56]\d{7}', '50123456', [], []];
+    protected const PREMIUM_RATE = [];
+    protected const FIXED_LINE = ['2\d{7}', '22123456', [], []];
+    protected const NUMBER_FORMAT = [['(\d{4})(\d{4})', '$1 $2', ['[2568]'], null, null, false]];
+    protected const TOLL_FREE = ['800[1256]\d{4}', '80021234', [], []];
+    protected const SHARED_COST = [];
+    protected const PERSONAL_NUMBER = [];
+    protected const VOIP = [];
+    protected const PAGER = [];
+    protected const UAN = [];
+    protected const VOICEMAIL = [];
+    protected const NO_INTERNATIONAL_DIALLING = [];
+
+    protected const NUMBER_TYPE_PATTERNS = [
+        8 => '/^(?=(?:(?:[256]\d\d|800)\d{5})$)(?:(?:800[1256]\d{4})$(*MARK:3)|(?=(?:2\d{7})$)(?:[56]\d{7})$(*MARK:2)|(?:2\d{7})$(*MARK:0)|(?:[56]\d{7})$(*MARK:1))/',
+    ];
+
+    protected const NUMBER_FORMAT_CHOICE = '/^(?:(?=(?:[2568]))(?:(\d{4})(\d{4}))$(*MARK:0))/';
 
     protected ?string $internationalPrefix = '00';
-
-    public function __construct()
-    {
-        $this->generalDesc = (new PhoneNumberDesc())
-            ->setNationalNumberPattern('(?:[256]\d\d|800)\d{5}')
-            ->setPossibleLength([8]);
-        $this->mobile = (new PhoneNumberDesc())
-            ->setNationalNumberPattern('[56]\d{7}')
-            ->setExampleNumber('50123456');
-        $this->premiumRate = PhoneNumberDesc::empty();
-        $this->fixedLine = (new PhoneNumberDesc())
-            ->setNationalNumberPattern('2\d{7}')
-            ->setExampleNumber('22123456');
-        $this->numberFormat = [
-            (new NumberFormat())
-                ->setPattern('(\d{4})(\d{4})')
-                ->setFormat('$1 $2')
-                ->setLeadingDigitsPattern(['[2568]'])
-                ->setNationalPrefixOptionalWhenFormatting(false),
-        ];
-        $this->tollFree = (new PhoneNumberDesc())
-            ->setNationalNumberPattern('800[1256]\d{4}')
-            ->setExampleNumber('80021234');
-        $this->sharedCost = PhoneNumberDesc::empty();
-        $this->personalNumber = PhoneNumberDesc::empty();
-        $this->voip = PhoneNumberDesc::empty();
-        $this->pager = PhoneNumberDesc::empty();
-        $this->uan = PhoneNumberDesc::empty();
-        $this->voicemail = PhoneNumberDesc::empty();
-        $this->noInternationalDialling = PhoneNumberDesc::empty();
-    }
 }

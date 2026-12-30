@@ -12,7 +12,6 @@ declare(strict_types=1);
 namespace libphonenumber\data;
 
 use libphonenumber\PhoneMetadata;
-use libphonenumber\PhoneNumberDesc;
 
 /**
  * @internal
@@ -21,34 +20,14 @@ class ShortNumberMetadata_LR extends PhoneMetadata
 {
     protected const ID = 'LR';
     protected const COUNTRY_CODE = 0;
+    protected const GENERAL_DESC = ['[3489]\d{2,3}', null, [3, 4], []];
+    protected const PREMIUM_RATE = [];
+    protected const TOLL_FREE = ['355|911', '355', [3], []];
+    protected const EMERGENCY = ['355|911', '355', [3], []];
+    protected const SHORT_CODE = ['355|4040|8(?:400|933)|911', '355', [], []];
+    protected const STANDARD_RATE = [];
+    protected const CARRIER_SPECIFIC = ['(?:404|8(?:40|93))\d', '4040', [4], []];
+    protected const SMS_SERVICES = ['(?:404|8(?:40|93))\d', '4040', [4], []];
 
     protected ?string $internationalPrefix = '';
-
-    public function __construct()
-    {
-        $this->generalDesc = (new PhoneNumberDesc())
-            ->setNationalNumberPattern('[3489]\d{2,3}')
-            ->setPossibleLength([3, 4]);
-        $this->premiumRate = PhoneNumberDesc::empty();
-        $this->tollFree = (new PhoneNumberDesc())
-            ->setNationalNumberPattern('355|911')
-            ->setExampleNumber('355')
-            ->setPossibleLength([3]);
-        $this->emergency = (new PhoneNumberDesc())
-            ->setNationalNumberPattern('355|911')
-            ->setExampleNumber('355')
-            ->setPossibleLength([3]);
-        $this->short_code = (new PhoneNumberDesc())
-            ->setNationalNumberPattern('355|4040|8(?:400|933)|911')
-            ->setExampleNumber('355');
-        $this->standard_rate = PhoneNumberDesc::empty();
-        $this->carrierSpecific = (new PhoneNumberDesc())
-            ->setNationalNumberPattern('(?:404|8(?:40|93))\d')
-            ->setExampleNumber('4040')
-            ->setPossibleLength([4]);
-        $this->smsServices = (new PhoneNumberDesc())
-            ->setNationalNumberPattern('(?:404|8(?:40|93))\d')
-            ->setExampleNumber('4040')
-            ->setPossibleLength([4]);
-    }
 }

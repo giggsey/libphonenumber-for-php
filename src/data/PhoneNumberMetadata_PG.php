@@ -11,9 +11,7 @@ declare(strict_types=1);
 
 namespace libphonenumber\data;
 
-use libphonenumber\NumberFormat;
 use libphonenumber\PhoneMetadata;
-use libphonenumber\PhoneNumberDesc;
 
 /**
  * @internal
@@ -22,52 +20,32 @@ class PhoneNumberMetadata_PG extends PhoneMetadata
 {
     protected const ID = 'PG';
     protected const COUNTRY_CODE = 675;
+    protected const GENERAL_DESC = ['(?:180|[78]\d{3})\d{4}|(?:[2-589]\d|64)\d{5}', null, [7, 8], []];
+    protected const MOBILE = ['(?:7\d|8[1-58])\d{6}', '70123456', [8], []];
+    protected const PREMIUM_RATE = [];
+    protected const FIXED_LINE = ['(?:(?:3[0-2]|4[257]|5[34]|9[78])\d|64[1-9]|85[02-46-9])\d{4}', '3123456', [7], []];
+
+    protected const NUMBER_FORMAT = [
+        ['(\d{3})(\d{4})', '$1 $2', ['18|[2-69]|85[02-46-9]'], null, null, false],
+        ['(\d{4})(\d{4})', '$1 $2', ['[78]'], null, null, false],
+    ];
+
+    protected const TOLL_FREE = ['180\d{4}', '1801234', [7], []];
+    protected const SHARED_COST = [];
+    protected const PERSONAL_NUMBER = [];
+    protected const VOIP = ['2(?:0[0-7]|7[568])\d{4}', '2751234', [7], []];
+    protected const PAGER = ['27[01]\d{4}', '2700123', [7], []];
+    protected const UAN = [];
+    protected const VOICEMAIL = [];
+    protected const NO_INTERNATIONAL_DIALLING = [];
+
+    protected const NUMBER_TYPE_PATTERNS = [
+        7 => '/^(?=(?:(?:180|[78]\d{3})\d{4}|(?:[2-589]\d|64)\d{5})$)(?:(?:180\d{4})$(*MARK:3)|(?:2(?:0[0-7]|7[568])\d{4})$(*MARK:6)|(?:27[01]\d{4})$(*MARK:8)|(?:(?:(?:3[0-2]|4[257]|5[34]|9[78])\d|64[1-9]|85[02-46-9])\d{4})$(*MARK:0))/',
+        '/^(?=(?:(?:180|[78]\d{3})\d{4}|(?:[2-589]\d|64)\d{5})$)(?:(?:(?:7\d|8[1-58])\d{6})$(*MARK:1))/',
+    ];
+
+    protected const NUMBER_FORMAT_CHOICE = '/^(?:(?=(?:18|[2-69]|85[02-46-9]))(?:(\d{3})(\d{4}))$(*MARK:0)|(?=(?:[78]))(?:(\d{4})(\d{4}))$(*MARK:1))/';
 
     protected ?string $internationalPrefix = '00|140[1-3]';
     protected ?string $preferredInternationalPrefix = '00';
-
-    public function __construct()
-    {
-        $this->generalDesc = (new PhoneNumberDesc())
-            ->setNationalNumberPattern('(?:180|[78]\d{3})\d{4}|(?:[2-589]\d|64)\d{5}')
-            ->setPossibleLength([7, 8]);
-        $this->mobile = (new PhoneNumberDesc())
-            ->setNationalNumberPattern('(?:7\d|8[1-58])\d{6}')
-            ->setExampleNumber('70123456')
-            ->setPossibleLength([8]);
-        $this->premiumRate = PhoneNumberDesc::empty();
-        $this->fixedLine = (new PhoneNumberDesc())
-            ->setNationalNumberPattern('(?:(?:3[0-2]|4[257]|5[34]|9[78])\d|64[1-9]|85[02-46-9])\d{4}')
-            ->setExampleNumber('3123456')
-            ->setPossibleLength([7]);
-        $this->numberFormat = [
-            (new NumberFormat())
-                ->setPattern('(\d{3})(\d{4})')
-                ->setFormat('$1 $2')
-                ->setLeadingDigitsPattern(['18|[2-69]|85[02-46-9]'])
-                ->setNationalPrefixOptionalWhenFormatting(false),
-            (new NumberFormat())
-                ->setPattern('(\d{4})(\d{4})')
-                ->setFormat('$1 $2')
-                ->setLeadingDigitsPattern(['[78]'])
-                ->setNationalPrefixOptionalWhenFormatting(false),
-        ];
-        $this->tollFree = (new PhoneNumberDesc())
-            ->setNationalNumberPattern('180\d{4}')
-            ->setExampleNumber('1801234')
-            ->setPossibleLength([7]);
-        $this->sharedCost = PhoneNumberDesc::empty();
-        $this->personalNumber = PhoneNumberDesc::empty();
-        $this->voip = (new PhoneNumberDesc())
-            ->setNationalNumberPattern('2(?:0[0-7]|7[568])\d{4}')
-            ->setExampleNumber('2751234')
-            ->setPossibleLength([7]);
-        $this->pager = (new PhoneNumberDesc())
-            ->setNationalNumberPattern('27[01]\d{4}')
-            ->setExampleNumber('2700123')
-            ->setPossibleLength([7]);
-        $this->uan = PhoneNumberDesc::empty();
-        $this->voicemail = PhoneNumberDesc::empty();
-        $this->noInternationalDialling = PhoneNumberDesc::empty();
-    }
 }
