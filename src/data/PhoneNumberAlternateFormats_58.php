@@ -11,7 +11,6 @@ declare(strict_types=1);
 
 namespace libphonenumber\data;
 
-use libphonenumber\NumberFormat;
 use libphonenumber\PhoneMetadata;
 
 /**
@@ -21,17 +20,7 @@ class PhoneNumberAlternateFormats_58 extends PhoneMetadata
 {
     protected const ID = '';
     protected const COUNTRY_CODE = 58;
+    protected const NUMBER_FORMAT = [['(\d{3})(\d{3})(\d{4})', '$1 $2 $3', [], null, null, false]];
 
     protected ?string $internationalPrefix = '';
-
-    public function __construct()
-    {
-        $this->numberFormat = [
-            (new NumberFormat())
-                ->setPattern('(\d{3})(\d{3})(\d{4})')
-                ->setFormat('$1 $2 $3')
-                ->setLeadingDigitsPattern([])
-                ->setNationalPrefixOptionalWhenFormatting(false),
-        ];
-    }
 }

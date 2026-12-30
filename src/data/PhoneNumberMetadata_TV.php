@@ -11,9 +11,7 @@ declare(strict_types=1);
 
 namespace libphonenumber\data;
 
-use libphonenumber\NumberFormat;
 use libphonenumber\PhoneMetadata;
-use libphonenumber\PhoneNumberDesc;
 
 /**
  * @internal
@@ -22,47 +20,33 @@ class PhoneNumberMetadata_TV extends PhoneMetadata
 {
     protected const ID = 'TV';
     protected const COUNTRY_CODE = 688;
+    protected const GENERAL_DESC = ['(?:2|7\d\d|90)\d{4}', null, [5, 6, 7], []];
+    protected const MOBILE = ['(?:7[01]\d|90)\d{4}', '901234', [6, 7], []];
+    protected const PREMIUM_RATE = [];
+    protected const FIXED_LINE = ['2[02-9]\d{3}', '20123', [5], []];
+
+    protected const NUMBER_FORMAT = [
+        ['(\d{2})(\d{3})', '$1 $2', ['2'], null, null, false],
+        ['(\d{2})(\d{4})', '$1 $2', ['90'], null, null, false],
+        ['(\d{2})(\d{5})', '$1 $2', ['7'], null, null, false],
+    ];
+
+    protected const TOLL_FREE = [];
+    protected const SHARED_COST = [];
+    protected const PERSONAL_NUMBER = [];
+    protected const VOIP = [];
+    protected const PAGER = [];
+    protected const UAN = [];
+    protected const VOICEMAIL = [];
+    protected const NO_INTERNATIONAL_DIALLING = [];
+
+    protected const NUMBER_TYPE_PATTERNS = [
+        5 => '/^(?=(?:(?:2|7\d\d|90)\d{4})$)(?:(?:2[02-9]\d{3})$(*MARK:0))/',
+        '/^(?=(?:(?:2|7\d\d|90)\d{4})$)(?:(?:(?:7[01]\d|90)\d{4})$(*MARK:1))/',
+        '/^(?=(?:(?:2|7\d\d|90)\d{4})$)(?:(?:(?:7[01]\d|90)\d{4})$(*MARK:1))/',
+    ];
+
+    protected const NUMBER_FORMAT_CHOICE = '/^(?:(?=(?:2))(?:(\d{2})(\d{3}))$(*MARK:0)|(?=(?:90))(?:(\d{2})(\d{4}))$(*MARK:1)|(?=(?:7))(?:(\d{2})(\d{5}))$(*MARK:2))/';
 
     protected ?string $internationalPrefix = '00';
-
-    public function __construct()
-    {
-        $this->generalDesc = (new PhoneNumberDesc())
-            ->setNationalNumberPattern('(?:2|7\d\d|90)\d{4}')
-            ->setPossibleLength([5, 6, 7]);
-        $this->mobile = (new PhoneNumberDesc())
-            ->setNationalNumberPattern('(?:7[01]\d|90)\d{4}')
-            ->setExampleNumber('901234')
-            ->setPossibleLength([6, 7]);
-        $this->premiumRate = PhoneNumberDesc::empty();
-        $this->fixedLine = (new PhoneNumberDesc())
-            ->setNationalNumberPattern('2[02-9]\d{3}')
-            ->setExampleNumber('20123')
-            ->setPossibleLength([5]);
-        $this->numberFormat = [
-            (new NumberFormat())
-                ->setPattern('(\d{2})(\d{3})')
-                ->setFormat('$1 $2')
-                ->setLeadingDigitsPattern(['2'])
-                ->setNationalPrefixOptionalWhenFormatting(false),
-            (new NumberFormat())
-                ->setPattern('(\d{2})(\d{4})')
-                ->setFormat('$1 $2')
-                ->setLeadingDigitsPattern(['90'])
-                ->setNationalPrefixOptionalWhenFormatting(false),
-            (new NumberFormat())
-                ->setPattern('(\d{2})(\d{5})')
-                ->setFormat('$1 $2')
-                ->setLeadingDigitsPattern(['7'])
-                ->setNationalPrefixOptionalWhenFormatting(false),
-        ];
-        $this->tollFree = PhoneNumberDesc::empty();
-        $this->sharedCost = PhoneNumberDesc::empty();
-        $this->personalNumber = PhoneNumberDesc::empty();
-        $this->voip = PhoneNumberDesc::empty();
-        $this->pager = PhoneNumberDesc::empty();
-        $this->uan = PhoneNumberDesc::empty();
-        $this->voicemail = PhoneNumberDesc::empty();
-        $this->noInternationalDialling = PhoneNumberDesc::empty();
-    }
 }

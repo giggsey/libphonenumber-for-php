@@ -11,7 +11,6 @@ declare(strict_types=1);
 
 namespace libphonenumber\data;
 
-use libphonenumber\NumberFormat;
 use libphonenumber\PhoneMetadata;
 
 /**
@@ -22,26 +21,11 @@ class PhoneNumberAlternateFormats_94 extends PhoneMetadata
     protected const ID = '';
     protected const COUNTRY_CODE = 94;
 
-    protected ?string $internationalPrefix = '';
+    protected const NUMBER_FORMAT = [
+        ['(\d{2})(\d)(\d{6})', '$1 $2 $3', ['[1-689]'], null, null, false],
+        ['(\d{3})(\d{6})', '$1 $2', ['[1-689]'], null, null, false],
+        ['(\d{3})(\d{3})(\d{3})', '$1 $2 $3', ['7'], null, null, false],
+    ];
 
-    public function __construct()
-    {
-        $this->numberFormat = [
-            (new NumberFormat())
-                ->setPattern('(\d{2})(\d)(\d{6})')
-                ->setFormat('$1 $2 $3')
-                ->setLeadingDigitsPattern(['[1-689]'])
-                ->setNationalPrefixOptionalWhenFormatting(false),
-            (new NumberFormat())
-                ->setPattern('(\d{3})(\d{6})')
-                ->setFormat('$1 $2')
-                ->setLeadingDigitsPattern(['[1-689]'])
-                ->setNationalPrefixOptionalWhenFormatting(false),
-            (new NumberFormat())
-                ->setPattern('(\d{3})(\d{3})(\d{3})')
-                ->setFormat('$1 $2 $3')
-                ->setLeadingDigitsPattern(['7'])
-                ->setNationalPrefixOptionalWhenFormatting(false),
-        ];
-    }
+    protected ?string $internationalPrefix = '';
 }

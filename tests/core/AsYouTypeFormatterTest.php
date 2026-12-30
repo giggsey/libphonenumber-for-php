@@ -250,6 +250,17 @@ class AsYouTypeFormatterTest extends TestCase
         self::assertSame(4, $formatter->getRememberedPosition());
     }
 
+    public function testAYTFFullWidthPlusSignAndDigits(): void
+    {
+        $formatter = $this->phoneUtil->getAsYouTypeFormatter(RegionCode::GB);
+
+        self::assertSame('＋', $formatter->inputDigit('＋'));
+        self::assertSame('＋４', $formatter->inputDigit('４'));
+        self::assertSame('＋４４', $formatter->inputDigit('４'));
+        self::assertSame('＋４４２', $formatter->inputDigit('２'));
+        self::assertSame('＋４４２０', $formatter->inputDigit('０'));
+    }
+
     public function testAYTFUSMobileShortCode(): void
     {
         $formatter = $this->phoneUtil->getAsYouTypeFormatter(RegionCode::US);
@@ -1268,5 +1279,22 @@ class AsYouTypeFormatterTest extends TestCase
         // Exceeds DE's 11-digit maximum format length; reverts to unformatted input and raw index.
         self::assertSame('123049201234567890', $formatter->inputDigit('0'));
         self::assertSame(14, $formatter->getRememberedPosition());
+    }
+
+    /**
+     * A number that is complete in one of the formats is shown in that format, even if the next
+     * digit makes it part of a longer one.
+     */
+    public function testCompleteNumberOfAnotherFormat(): void
+    {
+        $formatter = $this->phoneUtil->getAsYouTypeFormatter(RegionCode::DE);
+
+        self::assertSame('0', $formatter->inputDigit('0'));
+        self::assertSame('04', $formatter->inputDigit('4'));
+        self::assertSame('040', $formatter->inputDigit('0'));
+        self::assertSame('040/3', $formatter->inputDigit('3'));
+        self::assertSame('040 31', $formatter->inputDigit('1'));
+        self::assertSame('040/314', $formatter->inputDigit('4'));
+        self::assertSame('040/3140', $formatter->inputDigit('0'));
     }
 }

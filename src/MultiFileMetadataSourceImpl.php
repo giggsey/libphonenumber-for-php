@@ -12,6 +12,10 @@ namespace libphonenumber;
 
 use RuntimeException;
 
+use function class_exists;
+use function strtoupper;
+use function ucfirst;
+
 /**
  * @internal
  */
@@ -40,6 +44,11 @@ class MultiFileMetadataSourceImpl implements MetadataSourceInterface
 
     public function getMetadataForRegion(string $regionCode): PhoneMetadata
     {
+        // Most of the time the region is already in upper case and its metadata is loaded.
+        if (isset($this->regionToMetadataMap[$regionCode])) {
+            return $this->regionToMetadataMap[$regionCode];
+        }
+
         $regionCode = strtoupper($regionCode);
 
         if (!isset($this->regionToMetadataMap[$regionCode])) {

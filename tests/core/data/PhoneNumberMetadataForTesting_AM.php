@@ -12,7 +12,6 @@ declare(strict_types=1);
 namespace libphonenumber\Tests\core\data;
 
 use libphonenumber\PhoneMetadata;
-use libphonenumber\PhoneNumberDesc;
 
 /**
  * @internal
@@ -22,33 +21,21 @@ class PhoneNumberMetadataForTesting_AM extends PhoneMetadata
     protected const ID = 'AM';
     protected const COUNTRY_CODE = 374;
     protected const NATIONAL_PREFIX = '0';
+    protected const GENERAL_DESC = ['[1-9]\d{7}', null, [8], [5, 6]];
+    protected const MOBILE = ['[1-9]\d{7}', '10123456', [], [5, 6]];
+    protected const PREMIUM_RATE = [];
+    protected const FIXED_LINE = ['[1-9]\d{7}', '10123456', [], [5, 6]];
+    protected const TOLL_FREE = [];
+    protected const SHARED_COST = [];
+    protected const PERSONAL_NUMBER = [];
+    protected const VOIP = [];
+    protected const PAGER = [];
+    protected const UAN = [];
+    protected const VOICEMAIL = [];
+    protected const NO_INTERNATIONAL_DIALLING = [];
+    protected const NUMBER_TYPE_PATTERNS = [8 => '/^(?=(?:[1-9]\d{7})$)(?:(?:[1-9]\d{7})$(*MARK:2))/'];
 
     protected ?string $nationalPrefixForParsing = '0';
     protected ?string $internationalPrefix = '00';
     protected bool $sameMobileAndFixedLinePattern = true;
-
-    public function __construct()
-    {
-        $this->generalDesc = (new PhoneNumberDesc())
-            ->setNationalNumberPattern('[1-9]\d{7}')
-            ->setPossibleLengthLocalOnly([5, 6])
-            ->setPossibleLength([8]);
-        $this->mobile = (new PhoneNumberDesc())
-            ->setNationalNumberPattern('[1-9]\d{7}')
-            ->setExampleNumber('10123456')
-            ->setPossibleLengthLocalOnly([5, 6]);
-        $this->premiumRate = PhoneNumberDesc::empty();
-        $this->fixedLine = (new PhoneNumberDesc())
-            ->setNationalNumberPattern('[1-9]\d{7}')
-            ->setExampleNumber('10123456')
-            ->setPossibleLengthLocalOnly([5, 6]);
-        $this->tollFree = PhoneNumberDesc::empty();
-        $this->sharedCost = PhoneNumberDesc::empty();
-        $this->personalNumber = PhoneNumberDesc::empty();
-        $this->voip = PhoneNumberDesc::empty();
-        $this->pager = PhoneNumberDesc::empty();
-        $this->uan = PhoneNumberDesc::empty();
-        $this->voicemail = PhoneNumberDesc::empty();
-        $this->noInternationalDialling = PhoneNumberDesc::empty();
-    }
 }

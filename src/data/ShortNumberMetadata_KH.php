@@ -12,7 +12,6 @@ declare(strict_types=1);
 namespace libphonenumber\data;
 
 use libphonenumber\PhoneMetadata;
-use libphonenumber\PhoneNumberDesc;
 
 /**
  * @internal
@@ -21,34 +20,14 @@ class ShortNumberMetadata_KH extends PhoneMetadata
 {
     protected const ID = 'KH';
     protected const COUNTRY_CODE = 0;
+    protected const GENERAL_DESC = ['[146]\d\d(?:\d{2})?', null, [3, 5], []];
+    protected const PREMIUM_RATE = [];
+    protected const TOLL_FREE = ['11[7-9]|666', '117', [3], []];
+    protected const EMERGENCY = ['11[7-9]|666', '117', [3], []];
+    protected const SHORT_CODE = ['11[7-9]|40404|666', '117', [], []];
+    protected const STANDARD_RATE = [];
+    protected const CARRIER_SPECIFIC = ['404\d\d', '40400', [5], []];
+    protected const SMS_SERVICES = ['404\d\d', '40400', [5], []];
 
     protected ?string $internationalPrefix = '';
-
-    public function __construct()
-    {
-        $this->generalDesc = (new PhoneNumberDesc())
-            ->setNationalNumberPattern('[146]\d\d(?:\d{2})?')
-            ->setPossibleLength([3, 5]);
-        $this->premiumRate = PhoneNumberDesc::empty();
-        $this->tollFree = (new PhoneNumberDesc())
-            ->setNationalNumberPattern('11[7-9]|666')
-            ->setExampleNumber('117')
-            ->setPossibleLength([3]);
-        $this->emergency = (new PhoneNumberDesc())
-            ->setNationalNumberPattern('11[7-9]|666')
-            ->setExampleNumber('117')
-            ->setPossibleLength([3]);
-        $this->short_code = (new PhoneNumberDesc())
-            ->setNationalNumberPattern('11[7-9]|40404|666')
-            ->setExampleNumber('117');
-        $this->standard_rate = PhoneNumberDesc::empty();
-        $this->carrierSpecific = (new PhoneNumberDesc())
-            ->setNationalNumberPattern('404\d\d')
-            ->setExampleNumber('40400')
-            ->setPossibleLength([5]);
-        $this->smsServices = (new PhoneNumberDesc())
-            ->setNationalNumberPattern('404\d\d')
-            ->setExampleNumber('40400')
-            ->setPossibleLength([5]);
-    }
 }

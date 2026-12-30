@@ -13,6 +13,13 @@ use function preg_match;
 use function preg_replace;
 use function str_pad;
 use function str_starts_with;
+use function str_replace;
+use function strtoupper;
+use function ctype_digit;
+use function str_ends_with;
+use function strlen;
+use function strpos;
+use function substr;
 
 /**
  * Class AsYouTypeFormatter
@@ -68,7 +75,6 @@ class AsYouTypeFormatter
      */
     private array $possibleFormats = [];
 
-    private int $lastMatchPosition = 0;
     /**
      * The position of a digit upon which inputDigitAndRememberPosition is most recently invoked,
      * as found in the original sequence of characters the user entered.
@@ -135,6 +141,14 @@ class AsYouTypeFormatter
      */
     private static string $digitPattern = "\xE2\x80\x88";
 
+    /**
+     * The longest number a pattern accepts and the template made from it, by pattern and format.
+     * They do not depend on the number.
+     *
+     * @var array<string,array<string,array{int,string}>>
+     */
+    private static array $formattingTemplates = [];
+
 
     private static function init(): void
     {
@@ -193,14 +207,10 @@ class AsYouTypeFormatter
             }
             if ($this->createFormattingTemplate($numberFormat)) {
                 $this->currentFormattingPattern = $pattern;
-                $nationalPrefixSeparatorsMatcher = new Matcher(
+                $this->shouldAddSpaceAfterNationalPrefix = Matcher::isFound(
                     self::$nationalPrefixSeparatorsPattern,
                     $numberFormat->getNationalPrefixFormattingRule()
                 );
-                $this->shouldAddSpaceAfterNationalPrefix = $nationalPrefixSeparatorsMatcher->find();
-                // With a new formatting template, the matched position using the old template
-                // needs to be reset.
-                $this->lastMatchPosition = 0;
                 return true;
             }
 
@@ -247,9 +257,7 @@ class AsYouTypeFormatter
                 continue;
             }
 
-            $eligibleFormatMatcher = new Matcher(self::$eligibleFormatPattern, $format->getFormat());
-
-            if ($eligibleFormatMatcher->matches()) {
+            if (Matcher::isMatch(self::$eligibleFormatPattern, $format->getFormat())) {
                 $this->possibleFormats[] = $format;
             }
         }
@@ -267,8 +275,7 @@ class AsYouTypeFormatter
             }
             $lastLeadingDigitsPattern = min($indexOfLeadingDigitsPattern, $format->leadingDigitsPatternSize() - 1);
             $leadingDigitsPattern = $format->getLeadingDigitsPattern($lastLeadingDigitsPattern);
-            $m = new Matcher($leadingDigitsPattern, $leadingDigits);
-            if (!$m->lookingAt()) {
+            if (!Matcher::isLookingAt($leadingDigitsPattern, $leadingDigits)) {
                 unset($this->possibleFormats[$key]);
             }
         }
@@ -293,21 +300,37 @@ class AsYouTypeFormatter
      */
     private function getFormattingTemplate(string $numberPattern, string $numberFormat): string
     {
+        [$lengthOfAPhoneNumber, $template] = self::$formattingTemplates[$numberPattern][$numberFormat]
+            ?? self::createTemplateForPattern($numberPattern, $numberFormat);
+
+        // No formatting template can be created if the number of digits entered entered so far
+        // is longer than the maximum the current formatting rule can accommodate.
+        if ($lengthOfAPhoneNumber < mb_strlen($this->nationalNumber)) {
+            return '';
+        }
+
+        return $template;
+    }
+
+    /**
+     * The part of getFormattingTemplate() that is the same for every number, which is kept.
+     *
+     * @return array{int,string} The length of the longest number the pattern accepts, and the template
+     */
+    private static function createTemplateForPattern(string $numberPattern, string $numberFormat): array
+    {
         // Creates a phone number consisting only of the digit 9 that matches the
         // numberPattern by applying the pattern to the longestPhoneNumber string.
         $longestPhoneNumber = '999999999999999';
         $m = new Matcher($numberPattern, $longestPhoneNumber);
         $m->find();
         $aPhoneNumber = $m->group();
-        // No formatting template can be created if the number of digits entered entered so far
-        // is longer than the maximum the current formatting rule can accommodate.
-        if (mb_strlen($aPhoneNumber) < mb_strlen($this->nationalNumber)) {
-            return '';
-        }
         // Formats the number according to $numberFormat
         $template = preg_replace('/' . $numberPattern . '/' . PhoneNumberUtil::REGEX_FLAGS, $numberFormat, $aPhoneNumber);
         // Replaces each digit with character self::$digitPlattern
-        return str_replace('9', self::$digitPattern, $template);
+        $template = str_replace('9', self::$digitPattern, $template);
+
+        return self::$formattingTemplates[$numberPattern][$numberFormat] = [strlen($aPhoneNumber), $template];
     }
 
     /**
@@ -319,7 +342,6 @@ class AsYouTypeFormatter
         $this->accruedInput = '';
         $this->accruedInputWithoutFormatting = '';
         $this->formattingTemplate = '';
-        $this->lastMatchPosition = 0;
         $this->currentFormattingPattern = '';
         $this->prefixBeforeNationalNumber = '';
         $this->extractedNationalPrefix = '';
@@ -453,7 +475,6 @@ class AsYouTypeFormatter
         $this->ableToFormat = true;
         $this->isExpectingCountryCallingCode = false;
         $this->possibleFormats = [];
-        $this->lastMatchPosition = 0;
         $this->formattingTemplate = '';
         $this->currentFormattingPattern = '';
         return $this->attemptToChooseFormattingPattern();
@@ -487,10 +508,10 @@ class AsYouTypeFormatter
 
     private function isDigitOrLeadingPlusSign(string $nextChar): bool
     {
-        $plusCharsMatcher = new Matcher(PhoneNumberUtil::PLUS_CHARS_PATTERN, $nextChar);
-
-        return preg_match('/' . PhoneNumberUtil::DIGITS . '/' . PhoneNumberUtil::REGEX_FLAGS, $nextChar) === 1
-            || (mb_strlen($this->accruedInput) === 1 && $plusCharsMatcher->matches());
+        // An ASCII digit needs no regular expression.
+        return ctype_digit($nextChar)
+            || preg_match('/' . PhoneNumberUtil::DIGITS . '/' . PhoneNumberUtil::REGEX_FLAGS, $nextChar) === 1
+            || (mb_strlen($this->accruedInput) === 1 && Matcher::isMatch(PhoneNumberUtil::PLUS_CHARS_PATTERN, $nextChar));
     }
 
     /**
@@ -500,10 +521,13 @@ class AsYouTypeFormatter
     public function attemptToFormatAccruedDigits(): string
     {
         foreach ($this->possibleFormats as $numberFormat) {
-            $m = new Matcher($numberFormat->getPattern(), $this->nationalNumber);
-            if ($m->matches()) {
-                $nationalPrefixSeparatorsMatcher = new Matcher(self::$nationalPrefixSeparatorsPattern, $numberFormat->getNationalPrefixFormattingRule());
-                $this->shouldAddSpaceAfterNationalPrefix = $nationalPrefixSeparatorsMatcher->find();
+            // Most formats do not match until the number is complete, so only test here.
+            if (Matcher::isMatch($numberFormat->getPattern(), $this->nationalNumber)) {
+                $m = new Matcher($numberFormat->getPattern(), $this->nationalNumber);
+                $this->shouldAddSpaceAfterNationalPrefix = Matcher::isFound(
+                    self::$nationalPrefixSeparatorsPattern,
+                    $numberFormat->getNationalPrefixFormattingRule()
+                );
                 $formattedNumber = $m->replaceAll($numberFormat->getFormat());
                 // Check that we did not remove nor add any extra digits when we matched
                 // this formatting pattern. This usually happens after we entered the last
@@ -553,9 +577,9 @@ class AsYouTypeFormatter
      */
     private function appendNationalNumber(string $nationalNumber): string
     {
-        $prefixBeforeNationalNumberLength = mb_strlen($this->prefixBeforeNationalNumber);
-        if ($this->shouldAddSpaceAfterNationalPrefix && $prefixBeforeNationalNumberLength > 0
-            && mb_substr($this->prefixBeforeNationalNumber, $prefixBeforeNationalNumberLength - 1, 1) !== self::$separatorBeforeNationalNumber
+        // The prefix only has ASCII characters, so its last byte is its last character.
+        if ($this->shouldAddSpaceAfterNationalPrefix && $this->prefixBeforeNationalNumber !== ''
+            && !str_ends_with($this->prefixBeforeNationalNumber, self::$separatorBeforeNationalNumber)
         ) {
             // We want to add a space after the national prefix if the national prefix formatting rule
             // indicates that this would normally be done, with the exception of the case where we already
@@ -593,11 +617,10 @@ class AsYouTypeFormatter
      */
     private function inputAccruedNationalNumber(): string
     {
-        $lengthOfNationalNumber = mb_strlen($this->nationalNumber);
-        if ($lengthOfNationalNumber > 0) {
+        if ($this->nationalNumber !== '') {
             $tempNationalNumber = '';
-            for ($i = 0; $i < $lengthOfNationalNumber; $i++) {
-                $tempNationalNumber = $this->inputDigitHelper(mb_substr($this->nationalNumber, $i, 1));
+            foreach (mb_str_split($this->nationalNumber) as $digit) {
+                $tempNationalNumber = $this->inputDigitHelper($digit);
             }
             return $this->ableToFormat ? $this->appendNationalNumber($tempNationalNumber) : $this->accruedInput;
         }
@@ -656,9 +679,9 @@ class AsYouTypeFormatter
     private function attemptToExtractIdd(): bool
     {
         $internationalPrefix = '\\' . PhoneNumberUtil::PLUS_SIGN . '|' . $this->currentMetadata->getInternationalPrefix();
-        $iddMatcher = new Matcher($internationalPrefix, $this->accruedInputWithoutFormatting);
+        $iddMatcher = Matcher::createIfLookingAt($internationalPrefix, $this->accruedInputWithoutFormatting);
 
-        if ($iddMatcher->lookingAt()) {
+        if ($iddMatcher !== null) {
             $this->isCompleteNumber = true;
             $startOfCountryCallingCode = $iddMatcher->end();
             $this->nationalNumber = mb_substr($this->accruedInputWithoutFormatting, $startOfCountryCallingCode);
@@ -715,7 +738,8 @@ class AsYouTypeFormatter
             $normalizedChar = $nextChar;
             $this->accruedInputWithoutFormatting .= $nextChar;
         } else {
-            $normalizedChar = PhoneNumberUtil::normalizeDigits($nextChar, true);
+            // ASCII digits stay as they are.
+            $normalizedChar = ctype_digit($nextChar) ? $nextChar : PhoneNumberUtil::normalizeDigits($nextChar, true);
             $this->accruedInputWithoutFormatting .= $normalizedChar;
             $this->nationalNumber .= $normalizedChar;
         }
@@ -729,15 +753,13 @@ class AsYouTypeFormatter
     {
         // Note that formattingTemplate is not guaranteed to have a value, it could be empty, e.g.
         // when the next digit is entered after extracting an IDD or NDD.
-        $digitMatcher = new Matcher(self::$digitPattern, $this->formattingTemplate);
-        if ($digitMatcher->find($this->lastMatchPosition)) {
-            $tempTemplate = $digitMatcher->replaceFirst($nextChar);
-            $this->formattingTemplate = $tempTemplate . mb_substr($this->formattingTemplate, mb_strlen(
-                $tempTemplate,
-                'UTF-8'
-            ), null, 'UTF-8');
-            $this->lastMatchPosition = $digitMatcher->start();
-            return mb_substr($this->formattingTemplate, 0, $this->lastMatchPosition + 1);
+        // The digits go in from left to right, so the next one takes the place of the first placeholder.
+        $position = strpos($this->formattingTemplate, self::$digitPattern);
+        if ($position !== false) {
+            $beforeTheDigit = substr($this->formattingTemplate, 0, $position);
+            $this->formattingTemplate = $beforeTheDigit . $nextChar . substr($this->formattingTemplate, $position + strlen(self::$digitPattern));
+            // A caller can pass more than one character. Then only the first one is shown for now.
+            return $beforeTheDigit . mb_substr($nextChar, 0, 1);
         }
 
         if (count($this->possibleFormats) === 1 && $this->formattingTemplate !== '') {

@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace libphonenumber;
 
+use function count;
+
 /**
  * Number Format
  */
@@ -178,5 +180,38 @@ class NumberFormat
         }
 
         return $this;
+    }
+
+    /**
+     * Makes a format from what a generated metadata class keeps for it: pattern, format, leading
+     * digits patterns, national prefix formatting rule, domestic carrier code formatting rule and
+     * whether the national prefix is optional when formatting. The last three are null where the
+     * metadata does not have them.
+     *
+     * @internal
+     * @param array{0:string,1:string,2:string[],3:?string,4:?string,5:?bool,6?:string} $data
+     */
+    public static function fromArray(array $data): self
+    {
+        $numberFormat = new self();
+        $numberFormat->hasPattern = true;
+        $numberFormat->pattern = $data[0];
+        $numberFormat->hasFormat = true;
+        $numberFormat->format = $data[1];
+        $numberFormat->leadingDigitsPattern = $data[2];
+        if ($data[3] !== null) {
+            $numberFormat->hasNationalPrefixFormattingRule = true;
+            $numberFormat->nationalPrefixFormattingRule = $data[3];
+        }
+        if ($data[4] !== null) {
+            $numberFormat->hasDomesticCarrierCodeFormattingRule = true;
+            $numberFormat->domesticCarrierCodeFormattingRule = $data[4];
+        }
+        if ($data[5] !== null) {
+            $numberFormat->hasNationalPrefixOptionalWhenFormatting = true;
+            $numberFormat->nationalPrefixOptionalWhenFormatting = $data[5];
+        }
+
+        return $numberFormat;
     }
 }

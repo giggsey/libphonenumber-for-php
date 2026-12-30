@@ -25,6 +25,10 @@ use function preg_split;
 use function str_contains;
 use function str_ends_with;
 use function str_starts_with;
+use function ord;
+use function preg_last_error_msg;
+use function strlen;
+use function substr;
 
 /**
  * A class that finds and extracts telephone numbers from $text.
@@ -183,9 +187,6 @@ class PhoneNumberMatcher implements Iterator
         $leadClassChars = $openingParens . PhoneNumberUtil::PLUS_CHARS;
         $leadClass = '[' . $leadClassChars . ']';
         static::$leadClass = $leadClass;
-
-        // Init extension patterns from PhoneNumberUtil
-        PhoneNumberUtil::initExtnPatterns();
 
         // Phone number pattern allowing optional punctuation.
         static::$pattern = '(?:' . $leadClass . $punctuation . ')' . $leadLimit
@@ -378,18 +379,15 @@ class PhoneNumberMatcher implements Iterator
     protected function extractMatch(string $candidate, int $offset): ?PhoneNumberMatch
     {
         // Skip a match that is more likely to be a date.
-        $dateMatcher = new Matcher(static::$slashSeparatedDates, $candidate);
-        if ($dateMatcher->find()) {
+        if (Matcher::isFound(static::$slashSeparatedDates, $candidate)) {
             return null;
         }
 
         // Skip potential time-stamps.
-        $timeStampMatcher = new Matcher(static::$timeStamps, $candidate);
-        if ($timeStampMatcher->find()) {
+        if (Matcher::isFound(static::$timeStamps, $candidate)) {
             // The suffix is ASCII only, so three bytes are enough to look at.
             $followingText = substr($this->text, $offset + strlen($candidate), 3);
-            $timeStampSuffixMatcher = new Matcher(static::$timeStampsSuffix, $followingText);
-            if ($timeStampSuffixMatcher->lookingAt()) {
+            if (Matcher::isLookingAt(static::$timeStampsSuffix, $followingText)) {
                 return null;
             }
         }
@@ -458,9 +456,7 @@ class PhoneNumberMatcher implements Iterator
         try {
             // Check the candidate doesn't contain any formatting which would indicate that it really
             // isn't a phone number
-            $matchingBracketsMatcher = new Matcher(static::$matchingBrackets, $candidate);
-            $pubPagesMatcher = new Matcher(static::$pubPages, $candidate);
-            if (!$matchingBracketsMatcher->matches() || $pubPagesMatcher->find()) {
+            if (!Matcher::isMatch(static::$matchingBrackets, $candidate) || Matcher::isFound(static::$pubPages, $candidate)) {
                 return null;
             }
 
@@ -469,8 +465,7 @@ class PhoneNumberMatcher implements Iterator
             if ($this->leniency::compareTo(Leniency::VALID()) >= 0) {
                 // If the candidate is not at the start of the text, and does not start with phone-number
                 // punctuation, check the previous character.
-                $leadClassMatcher = new Matcher(static::$leadClass, $candidate);
-                if ($offset > 0 && !$leadClassMatcher->lookingAt()) {
+                if ($offset > 0 && !Matcher::isLookingAt(static::$leadClass, $candidate)) {
                     $previousChar = $this->characterBefore($offset);
                     // We return null if it is a latin letter or an invalid punctuation symbol.
                     if (static::isInvalidPunctuationSymbol($previousChar) || static::isLatinLetter($previousChar)) {
@@ -718,8 +713,7 @@ class PhoneNumberMatcher implements Iterator
                     // There is only one leading digits pattern for alternate formats.
                     $pattern = $alternateFormat->getLeadingDigitsPattern(0);
 
-                    $nationalSignificantNumberMatcher = new Matcher($pattern, $nationalSignificantNumber);
-                    if (!$nationalSignificantNumberMatcher->lookingAt()) {
+                    if (!Matcher::isLookingAt($pattern, $nationalSignificantNumber)) {
                         // Leading digits don't match; try another one.
                         continue;
                     }

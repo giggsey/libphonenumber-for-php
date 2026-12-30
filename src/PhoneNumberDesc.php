@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace libphonenumber;
 
+use function in_array;
+
 /**
  * Phone Number Description
  * @internal
@@ -119,6 +121,29 @@ class PhoneNumberDesc
         $this->exampleNumber = $value;
 
         return $this;
+    }
+
+    /**
+     * Makes a description from what a generated metadata class keeps for it: the pattern, the
+     * example number, the possible lengths and the possible lengths of local-only numbers.
+     *
+     * @internal
+     * @param array{?string,?string,int[],int[]} $data
+     */
+    public static function fromArray(array $data): self
+    {
+        $desc = new self();
+        [$pattern, $exampleNumber, $desc->possibleLength, $desc->possibleLengthLocalOnly] = $data;
+        if ($pattern !== null) {
+            $desc->hasNationalNumberPattern = true;
+            $desc->nationalNumberPattern = $pattern;
+        }
+        if ($exampleNumber !== null) {
+            $desc->hasExampleNumber = true;
+            $desc->exampleNumber = $exampleNumber;
+        }
+
+        return $desc;
     }
 
     private static self $emptyObject;

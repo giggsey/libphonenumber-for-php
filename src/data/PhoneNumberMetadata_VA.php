@@ -12,7 +12,6 @@ declare(strict_types=1);
 namespace libphonenumber\data;
 
 use libphonenumber\PhoneMetadata;
-use libphonenumber\PhoneNumberDesc;
 
 /**
  * @internal
@@ -23,48 +22,42 @@ class PhoneNumberMetadata_VA extends PhoneMetadata
     protected const COUNTRY_CODE = 39;
     protected const LEADING_DIGITS = '06698';
 
+    protected const GENERAL_DESC = [
+        '0\d{5,10}|3[0-8]\d{7,10}|55\d{8}|8\d{5}(?:\d{2,4})?|(?:1\d|39)\d{7,8}',
+        null,
+        [6, 7, 8, 9, 10, 11, 12],
+        [],
+    ];
+
+    protected const MOBILE = ['3[1-9]\d{8}|3[2-9]\d{7}', '3123456789', [9, 10], []];
+
+    protected const PREMIUM_RATE = [
+        '(?:0878\d{3}|89(?:2\d|3[04]|4(?:[0-4]|[5-9]\d\d)|5[0-4]))\d\d|(?:1(?:44|6[346])|89(?:38|5[5-9]|9))\d{6}',
+        '899123456',
+        [6, 8, 9, 10],
+        [],
+    ];
+
+    protected const FIXED_LINE = ['06698\d{1,6}', '0669812345', [6, 7, 8, 9, 10, 11], []];
+    protected const TOLL_FREE = ['80(?:0\d{3}|3)\d{3}', '800123456', [6, 9], []];
+    protected const SHARED_COST = ['84(?:[08]\d{3}|[17])\d{3}', '848123456', [6, 9], []];
+    protected const PERSONAL_NUMBER = ['1(?:78\d|99)\d{6}', '1781234567', [9, 10], []];
+    protected const VOIP = ['55\d{8}', '5512345678', [10], []];
+    protected const PAGER = [];
+    protected const UAN = [];
+    protected const VOICEMAIL = ['3[2-8]\d{9,10}', '33101234501', [11, 12], []];
+    protected const NO_INTERNATIONAL_DIALLING = [];
+
+    protected const NUMBER_TYPE_PATTERNS = [
+        6 => '/^(?=(?:0\d{5,10}|3[0-8]\d{7,10}|55\d{8}|8\d{5}(?:\d{2,4})?|(?:1\d|39)\d{7,8})$)(?:(?:(?:0878\d{3}|89(?:2\d|3[04]|4(?:[0-4]|[5-9]\d\d)|5[0-4]))\d\d|(?:1(?:44|6[346])|89(?:38|5[5-9]|9))\d{6})$(*MARK:4)|(?:80(?:0\d{3}|3)\d{3})$(*MARK:3)|(?:84(?:[08]\d{3}|[17])\d{3})$(*MARK:5)|(?:06698\d{1,6})$(*MARK:0))/',
+        '/^(?=(?:0\d{5,10}|3[0-8]\d{7,10}|55\d{8}|8\d{5}(?:\d{2,4})?|(?:1\d|39)\d{7,8})$)(?:(?:06698\d{1,6})$(*MARK:0))/',
+        '/^(?=(?:0\d{5,10}|3[0-8]\d{7,10}|55\d{8}|8\d{5}(?:\d{2,4})?|(?:1\d|39)\d{7,8})$)(?:(?:(?:0878\d{3}|89(?:2\d|3[04]|4(?:[0-4]|[5-9]\d\d)|5[0-4]))\d\d|(?:1(?:44|6[346])|89(?:38|5[5-9]|9))\d{6})$(*MARK:4)|(?:06698\d{1,6})$(*MARK:0))/',
+        '/^(?=(?:0\d{5,10}|3[0-8]\d{7,10}|55\d{8}|8\d{5}(?:\d{2,4})?|(?:1\d|39)\d{7,8})$)(?:(?:(?:0878\d{3}|89(?:2\d|3[04]|4(?:[0-4]|[5-9]\d\d)|5[0-4]))\d\d|(?:1(?:44|6[346])|89(?:38|5[5-9]|9))\d{6})$(*MARK:4)|(?:80(?:0\d{3}|3)\d{3})$(*MARK:3)|(?:84(?:[08]\d{3}|[17])\d{3})$(*MARK:5)|(?:1(?:78\d|99)\d{6})$(*MARK:7)|(?=(?:06698\d{1,6})$)(?:3[1-9]\d{8}|3[2-9]\d{7})$(*MARK:2)|(?:06698\d{1,6})$(*MARK:0)|(?:3[1-9]\d{8}|3[2-9]\d{7})$(*MARK:1))/',
+        '/^(?=(?:0\d{5,10}|3[0-8]\d{7,10}|55\d{8}|8\d{5}(?:\d{2,4})?|(?:1\d|39)\d{7,8})$)(?:(?:(?:0878\d{3}|89(?:2\d|3[04]|4(?:[0-4]|[5-9]\d\d)|5[0-4]))\d\d|(?:1(?:44|6[346])|89(?:38|5[5-9]|9))\d{6})$(*MARK:4)|(?:55\d{8})$(*MARK:6)|(?:1(?:78\d|99)\d{6})$(*MARK:7)|(?=(?:06698\d{1,6})$)(?:3[1-9]\d{8}|3[2-9]\d{7})$(*MARK:2)|(?:06698\d{1,6})$(*MARK:0)|(?:3[1-9]\d{8}|3[2-9]\d{7})$(*MARK:1))/',
+        '/^(?=(?:0\d{5,10}|3[0-8]\d{7,10}|55\d{8}|8\d{5}(?:\d{2,4})?|(?:1\d|39)\d{7,8})$)(?:(?:3[2-8]\d{9,10})$(*MARK:28)|(?:06698\d{1,6})$(*MARK:0))/',
+        '/^(?=(?:0\d{5,10}|3[0-8]\d{7,10}|55\d{8}|8\d{5}(?:\d{2,4})?|(?:1\d|39)\d{7,8})$)(?:(?:3[2-8]\d{9,10})$(*MARK:28))/',
+    ];
+
     protected ?string $internationalPrefix = '00';
     protected bool $mobileNumberPortableRegion = true;
-
-    public function __construct()
-    {
-        $this->generalDesc = (new PhoneNumberDesc())
-            ->setNationalNumberPattern('0\d{5,10}|3[0-8]\d{7,10}|55\d{8}|8\d{5}(?:\d{2,4})?|(?:1\d|39)\d{7,8}')
-            ->setPossibleLength([6, 7, 8, 9, 10, 11, 12]);
-        $this->mobile = (new PhoneNumberDesc())
-            ->setNationalNumberPattern('3[1-9]\d{8}|3[2-9]\d{7}')
-            ->setExampleNumber('3123456789')
-            ->setPossibleLength([9, 10]);
-        $this->premiumRate = (new PhoneNumberDesc())
-            ->setNationalNumberPattern('(?:0878\d{3}|89(?:2\d|3[04]|4(?:[0-4]|[5-9]\d\d)|5[0-4]))\d\d|(?:1(?:44|6[346])|89(?:38|5[5-9]|9))\d{6}')
-            ->setExampleNumber('899123456')
-            ->setPossibleLength([6, 8, 9, 10]);
-        $this->fixedLine = (new PhoneNumberDesc())
-            ->setNationalNumberPattern('06698\d{1,6}')
-            ->setExampleNumber('0669812345')
-            ->setPossibleLength([6, 7, 8, 9, 10, 11]);
-        $this->tollFree = (new PhoneNumberDesc())
-            ->setNationalNumberPattern('80(?:0\d{3}|3)\d{3}')
-            ->setExampleNumber('800123456')
-            ->setPossibleLength([6, 9]);
-        $this->sharedCost = (new PhoneNumberDesc())
-            ->setNationalNumberPattern('84(?:[08]\d{3}|[17])\d{3}')
-            ->setExampleNumber('848123456')
-            ->setPossibleLength([6, 9]);
-        $this->personalNumber = (new PhoneNumberDesc())
-            ->setNationalNumberPattern('1(?:78\d|99)\d{6}')
-            ->setExampleNumber('1781234567')
-            ->setPossibleLength([9, 10]);
-        $this->voip = (new PhoneNumberDesc())
-            ->setNationalNumberPattern('55\d{8}')
-            ->setExampleNumber('5512345678')
-            ->setPossibleLength([10]);
-        $this->pager = PhoneNumberDesc::empty();
-        $this->uan = PhoneNumberDesc::empty();
-        $this->voicemail = (new PhoneNumberDesc())
-            ->setNationalNumberPattern('3[2-8]\d{9,10}')
-            ->setExampleNumber('33101234501')
-            ->setPossibleLength([11, 12]);
-        $this->noInternationalDialling = PhoneNumberDesc::empty();
-    }
 }

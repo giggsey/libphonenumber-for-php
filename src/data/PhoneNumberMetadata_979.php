@@ -11,9 +11,7 @@ declare(strict_types=1);
 
 namespace libphonenumber\data;
 
-use libphonenumber\NumberFormat;
 use libphonenumber\PhoneMetadata;
-use libphonenumber\PhoneNumberDesc;
 
 /**
  * @internal
@@ -22,36 +20,22 @@ class PhoneNumberMetadata_979 extends PhoneMetadata
 {
     protected const ID = '001';
     protected const COUNTRY_CODE = 979;
+    protected const GENERAL_DESC = ['[1359]\d{8}', null, [9], [8]];
+    protected const MOBILE = [];
+    protected const PREMIUM_RATE = ['[1359]\d{8}', '123456789', [], [8]];
+    protected const FIXED_LINE = [];
+    protected const NUMBER_FORMAT = [['(\d)(\d{4})(\d{4})', '$1 $2 $3', ['[1359]'], null, null, false]];
+    protected const TOLL_FREE = [];
+    protected const SHARED_COST = [];
+    protected const PERSONAL_NUMBER = [];
+    protected const VOIP = [];
+    protected const PAGER = [];
+    protected const UAN = [];
+    protected const VOICEMAIL = [];
+    protected const NO_INTERNATIONAL_DIALLING = [];
+    protected const NUMBER_TYPE_PATTERNS = [9 => '/^(?=(?:[1359]\d{8})$)(?:(?:[1359]\d{8})$(*MARK:4))/'];
+    protected const NUMBER_FORMAT_CHOICE = '/^(?:(?=(?:[1359]))(?:(\d)(\d{4})(\d{4}))$(*MARK:0))/';
 
     protected ?string $internationalPrefix = '';
     protected bool $sameMobileAndFixedLinePattern = true;
-
-    public function __construct()
-    {
-        $this->generalDesc = (new PhoneNumberDesc())
-            ->setNationalNumberPattern('[1359]\d{8}')
-            ->setPossibleLengthLocalOnly([8])
-            ->setPossibleLength([9]);
-        $this->mobile = PhoneNumberDesc::empty();
-        $this->premiumRate = (new PhoneNumberDesc())
-            ->setNationalNumberPattern('[1359]\d{8}')
-            ->setExampleNumber('123456789')
-            ->setPossibleLengthLocalOnly([8]);
-        $this->fixedLine = PhoneNumberDesc::empty();
-        $this->numberFormat = [
-            (new NumberFormat())
-                ->setPattern('(\d)(\d{4})(\d{4})')
-                ->setFormat('$1 $2 $3')
-                ->setLeadingDigitsPattern(['[1359]'])
-                ->setNationalPrefixOptionalWhenFormatting(false),
-        ];
-        $this->tollFree = PhoneNumberDesc::empty();
-        $this->sharedCost = PhoneNumberDesc::empty();
-        $this->personalNumber = PhoneNumberDesc::empty();
-        $this->voip = PhoneNumberDesc::empty();
-        $this->pager = PhoneNumberDesc::empty();
-        $this->uan = PhoneNumberDesc::empty();
-        $this->voicemail = PhoneNumberDesc::empty();
-        $this->noInternationalDialling = PhoneNumberDesc::empty();
-    }
 }

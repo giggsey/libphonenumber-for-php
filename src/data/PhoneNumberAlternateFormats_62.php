@@ -11,7 +11,6 @@ declare(strict_types=1);
 
 namespace libphonenumber\data;
 
-use libphonenumber\NumberFormat;
 use libphonenumber\PhoneMetadata;
 
 /**
@@ -22,41 +21,14 @@ class PhoneNumberAlternateFormats_62 extends PhoneMetadata
     protected const ID = '';
     protected const COUNTRY_CODE = 62;
 
-    protected ?string $internationalPrefix = '';
+    protected const NUMBER_FORMAT = [
+        ['(\d{2})(\d{3,4})(\d{4})', '$1 $2 $3', ['2[124]|[36]1'], null, null, false],
+        ['(\d{2})(\d{3})(\d{5})', '$1 $2 $3', ['2[124]|[36]1'], null, null, false],
+        ['(\d{2})(\d{2})(\d{3})(\d{3})', '$1 $2 $3 $4', ['2[124]|[36]1'], null, null, false],
+        ['(\d{3})(\d{3})(\d{4})', '$1 $2 $3', ['8[1-35-9]'], null, null, false],
+        ['(\d{3})(\d{3})(\d{5,6})', '$1 $2 $3', ['8'], null, null, false],
+        ['(\d{3})(\d{3})(\d{2})(\d{3})', '$1 $2 $3 $4', ['8'], null, null, false],
+    ];
 
-    public function __construct()
-    {
-        $this->numberFormat = [
-            (new NumberFormat())
-                ->setPattern('(\d{2})(\d{3,4})(\d{4})')
-                ->setFormat('$1 $2 $3')
-                ->setLeadingDigitsPattern(['2[124]|[36]1'])
-                ->setNationalPrefixOptionalWhenFormatting(false),
-            (new NumberFormat())
-                ->setPattern('(\d{2})(\d{3})(\d{5})')
-                ->setFormat('$1 $2 $3')
-                ->setLeadingDigitsPattern(['2[124]|[36]1'])
-                ->setNationalPrefixOptionalWhenFormatting(false),
-            (new NumberFormat())
-                ->setPattern('(\d{2})(\d{2})(\d{3})(\d{3})')
-                ->setFormat('$1 $2 $3 $4')
-                ->setLeadingDigitsPattern(['2[124]|[36]1'])
-                ->setNationalPrefixOptionalWhenFormatting(false),
-            (new NumberFormat())
-                ->setPattern('(\d{3})(\d{3})(\d{4})')
-                ->setFormat('$1 $2 $3')
-                ->setLeadingDigitsPattern(['8[1-35-9]'])
-                ->setNationalPrefixOptionalWhenFormatting(false),
-            (new NumberFormat())
-                ->setPattern('(\d{3})(\d{3})(\d{5,6})')
-                ->setFormat('$1 $2 $3')
-                ->setLeadingDigitsPattern(['8'])
-                ->setNationalPrefixOptionalWhenFormatting(false),
-            (new NumberFormat())
-                ->setPattern('(\d{3})(\d{3})(\d{2})(\d{3})')
-                ->setFormat('$1 $2 $3 $4')
-                ->setLeadingDigitsPattern(['8'])
-                ->setNationalPrefixOptionalWhenFormatting(false),
-        ];
-    }
+    protected ?string $internationalPrefix = '';
 }

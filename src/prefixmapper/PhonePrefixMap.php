@@ -7,6 +7,9 @@ namespace libphonenumber\prefixmapper;
 use libphonenumber\PhoneNumber;
 use libphonenumber\PhoneNumberUtil;
 
+use function count;
+use function substr;
+
 /**
  * A utility that maps phone number prefixes to a description string,
  * which may be, for example, the geographical area the prefix covers.

@@ -12,7 +12,6 @@ declare(strict_types=1);
 namespace libphonenumber\data;
 
 use libphonenumber\PhoneMetadata;
-use libphonenumber\PhoneNumberDesc;
 
 /**
  * @internal
@@ -21,34 +20,14 @@ class ShortNumberMetadata_UZ extends PhoneMetadata
 {
     protected const ID = 'UZ';
     protected const COUNTRY_CODE = 0;
+    protected const GENERAL_DESC = ['[04]\d(?:\d(?:\d{2})?)?', null, [2, 3, 5], []];
+    protected const PREMIUM_RATE = [];
+    protected const TOLL_FREE = ['0(?:0[1-3]|[1-3]|50)', '01', [2, 3], []];
+    protected const EMERGENCY = ['0(?:0[1-3]|[1-3]|50)', '01', [2, 3], []];
+    protected const SHORT_CODE = ['0(?:0[1-3]|[1-3]|50)|45400', '01', [], []];
+    protected const STANDARD_RATE = [];
+    protected const CARRIER_SPECIFIC = ['454\d\d', '45400', [5], []];
+    protected const SMS_SERVICES = ['454\d\d', '45400', [5], []];
 
     protected ?string $internationalPrefix = '';
-
-    public function __construct()
-    {
-        $this->generalDesc = (new PhoneNumberDesc())
-            ->setNationalNumberPattern('[04]\d(?:\d(?:\d{2})?)?')
-            ->setPossibleLength([2, 3, 5]);
-        $this->premiumRate = PhoneNumberDesc::empty();
-        $this->tollFree = (new PhoneNumberDesc())
-            ->setNationalNumberPattern('0(?:0[1-3]|[1-3]|50)')
-            ->setExampleNumber('01')
-            ->setPossibleLength([2, 3]);
-        $this->emergency = (new PhoneNumberDesc())
-            ->setNationalNumberPattern('0(?:0[1-3]|[1-3]|50)')
-            ->setExampleNumber('01')
-            ->setPossibleLength([2, 3]);
-        $this->short_code = (new PhoneNumberDesc())
-            ->setNationalNumberPattern('0(?:0[1-3]|[1-3]|50)|45400')
-            ->setExampleNumber('01');
-        $this->standard_rate = PhoneNumberDesc::empty();
-        $this->carrierSpecific = (new PhoneNumberDesc())
-            ->setNationalNumberPattern('454\d\d')
-            ->setExampleNumber('45400')
-            ->setPossibleLength([5]);
-        $this->smsServices = (new PhoneNumberDesc())
-            ->setNationalNumberPattern('454\d\d')
-            ->setExampleNumber('45400')
-            ->setPossibleLength([5]);
-    }
 }

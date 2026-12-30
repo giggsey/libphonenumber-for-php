@@ -12,7 +12,6 @@ declare(strict_types=1);
 namespace libphonenumber\Tests\core\data;
 
 use libphonenumber\PhoneMetadata;
-use libphonenumber\PhoneNumberDesc;
 
 /**
  * @internal
@@ -21,27 +20,20 @@ class PhoneNumberMetadataForTesting_AE extends PhoneMetadata
 {
     protected const ID = 'AE';
     protected const COUNTRY_CODE = 971;
+    protected const GENERAL_DESC = ['[1-9]\d{8}', null, [9], []];
+    protected const MOBILE = [];
+    protected const PREMIUM_RATE = [];
+    protected const FIXED_LINE = [];
+    protected const TOLL_FREE = [];
+    protected const SHARED_COST = [];
+    protected const PERSONAL_NUMBER = [];
+    protected const VOIP = [];
+    protected const PAGER = [];
+    protected const UAN = ['600\d{6}', '600123456', [], []];
+    protected const VOICEMAIL = [];
+    protected const NO_INTERNATIONAL_DIALLING = [];
+    protected const NUMBER_TYPE_PATTERNS = [9 => '/^(?=(?:[1-9]\d{8})$)(?:(?:600\d{6})$(*MARK:9))/'];
 
     protected ?string $internationalPrefix = '00';
     protected bool $sameMobileAndFixedLinePattern = true;
-
-    public function __construct()
-    {
-        $this->generalDesc = (new PhoneNumberDesc())
-            ->setNationalNumberPattern('[1-9]\d{8}')
-            ->setPossibleLength([9]);
-        $this->mobile = PhoneNumberDesc::empty();
-        $this->premiumRate = PhoneNumberDesc::empty();
-        $this->fixedLine = PhoneNumberDesc::empty();
-        $this->tollFree = PhoneNumberDesc::empty();
-        $this->sharedCost = PhoneNumberDesc::empty();
-        $this->personalNumber = PhoneNumberDesc::empty();
-        $this->voip = PhoneNumberDesc::empty();
-        $this->pager = PhoneNumberDesc::empty();
-        $this->uan = (new PhoneNumberDesc())
-            ->setNationalNumberPattern('600\d{6}')
-            ->setExampleNumber('600123456');
-        $this->voicemail = PhoneNumberDesc::empty();
-        $this->noInternationalDialling = PhoneNumberDesc::empty();
-    }
 }

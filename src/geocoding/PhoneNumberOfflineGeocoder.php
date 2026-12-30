@@ -14,6 +14,7 @@ use libphonenumber\prefixmapper\PrefixFileReader;
 use function count;
 use function strlen;
 use function substr;
+use function str_starts_with;
 
 /**
  * @phpstan-consistent-constructor

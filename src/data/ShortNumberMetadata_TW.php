@@ -12,7 +12,6 @@ declare(strict_types=1);
 namespace libphonenumber\data;
 
 use libphonenumber\PhoneMetadata;
-use libphonenumber\PhoneNumberDesc;
 
 /**
  * @internal
@@ -21,32 +20,21 @@ class ShortNumberMetadata_TW extends PhoneMetadata
 {
     protected const ID = 'TW';
     protected const COUNTRY_CODE = 0;
+    protected const GENERAL_DESC = ['1\d{2,3}', null, [3, 4], []];
+    protected const PREMIUM_RATE = ['10[56]', '105', [3], []];
+    protected const TOLL_FREE = ['1(?:1[0289]|81\d|9(?:1[01]|2\d))', '110', [], []];
+    protected const EMERGENCY = ['11[029]', '110', [3], []];
+
+    protected const SHORT_CODE = [
+        '1(?:0[04-6]|1[0237-9]|3[389]|6[05-8]|7[07]|8(?:0|11)|9(?:1[019]|2[25]|5[057]|68|8[05]|9[15689]))',
+        '100',
+        [],
+        [],
+    ];
+
+    protected const STANDARD_RATE = ['1(?:65|9(?:19|50|85|98))', '165', [], []];
+    protected const CARRIER_SPECIFIC = [];
+    protected const SMS_SERVICES = [];
 
     protected ?string $internationalPrefix = '';
-
-    public function __construct()
-    {
-        $this->generalDesc = (new PhoneNumberDesc())
-            ->setNationalNumberPattern('1\d{2,3}')
-            ->setPossibleLength([3, 4]);
-        $this->premiumRate = (new PhoneNumberDesc())
-            ->setNationalNumberPattern('10[56]')
-            ->setExampleNumber('105')
-            ->setPossibleLength([3]);
-        $this->tollFree = (new PhoneNumberDesc())
-            ->setNationalNumberPattern('1(?:1[0289]|81\d|9(?:1[01]|2\d))')
-            ->setExampleNumber('110');
-        $this->emergency = (new PhoneNumberDesc())
-            ->setNationalNumberPattern('11[029]')
-            ->setExampleNumber('110')
-            ->setPossibleLength([3]);
-        $this->short_code = (new PhoneNumberDesc())
-            ->setNationalNumberPattern('1(?:0[04-6]|1[0237-9]|3[389]|6[05-8]|7[07]|8(?:0|11)|9(?:1[019]|2[25]|5[057]|68|8[05]|9[15689]))')
-            ->setExampleNumber('100');
-        $this->standard_rate = (new PhoneNumberDesc())
-            ->setNationalNumberPattern('1(?:65|9(?:19|50|85|98))')
-            ->setExampleNumber('165');
-        $this->carrierSpecific = PhoneNumberDesc::empty();
-        $this->smsServices = PhoneNumberDesc::empty();
-    }
 }
