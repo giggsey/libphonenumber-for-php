@@ -10,7 +10,9 @@ use InvalidArgumentException;
 use Iterator;
 use RuntimeException;
 
+use function array_pop;
 use function count;
+use function end;
 use function explode;
 use function in_array;
 use function is_numeric;
@@ -623,6 +625,11 @@ class PhoneNumberMatcher implements Iterator
 
         if ($candidateGroups === false) {
             throw new RuntimeException('Failed to split candidate into groups: ' . preg_last_error_msg());
+        }
+
+        // Java's split() leaves out the empty string at the end, which is there when a "#" follows the extension.
+        if (end($candidateGroups) === '') {
+            array_pop($candidateGroups);
         }
 
         // Set this to the last group, skipping it if the number has an extension.
