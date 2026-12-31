@@ -15,10 +15,10 @@ use function str_pad;
 use function str_starts_with;
 use function str_replace;
 use function strtoupper;
-use function ctype_digit;
 use function str_ends_with;
 use function strlen;
 use function strpos;
+use function strspn;
 use function substr;
 
 /**
@@ -511,9 +511,20 @@ class AsYouTypeFormatter
         // An ASCII digit needs no regular expression. Java takes one UTF-16 code unit at a time. It
         // finds no digit in the two halves of a character from outside the Basic Multilingual
         // Plane, which takes four bytes in UTF-8.
-        return ctype_digit($nextChar)
+        return self::isAsciiDigit($nextChar)
             || (strlen($nextChar) < 4 && preg_match('/' . PhoneNumberUtil::DIGITS . '/' . PhoneNumberUtil::REGEX_FLAGS, $nextChar) === 1)
             || (mb_strlen($this->accruedInput, 'UTF-8') === 1 && Matcher::isMatch(PhoneNumberUtil::PLUS_CHARS_PATTERN, $nextChar));
+    }
+
+    /**
+     * Whether what was typed is an ASCII digit: what ctype_digit() answers for it. composer.json
+     * does not require the ctype extension, so this asks with functions that every PHP has.
+     * PhoneNumberUtil calls ctype_digit() where it exists, to be quick for every number. One typed
+     * character is not worth that.
+     */
+    private static function isAsciiDigit(string $char): bool
+    {
+        return $char !== '' && strspn($char, '0123456789') === strlen($char);
     }
 
     /**
@@ -741,7 +752,7 @@ class AsYouTypeFormatter
             $this->accruedInputWithoutFormatting .= $nextChar;
         } else {
             // ASCII digits stay as they are.
-            $normalizedChar = ctype_digit($nextChar) ? $nextChar : PhoneNumberUtil::normalizeDigits($nextChar, true);
+            $normalizedChar = self::isAsciiDigit($nextChar) ? $nextChar : PhoneNumberUtil::normalizeDigits($nextChar, true);
             $this->accruedInputWithoutFormatting .= $normalizedChar;
             $this->nationalNumber .= $normalizedChar;
         }

@@ -4,11 +4,16 @@ declare(strict_types=1);
 
 namespace libphonenumber\Tests\core;
 
+use libphonenumber\AsYouTypeFormatter;
 use libphonenumber\CountryCodeToRegionCodeMapForTesting;
 use libphonenumber\PhoneNumberUtil;
 use libphonenumber\RegionCode;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use ReflectionMethod;
 
+use function ctype_digit;
+use function function_exists;
 use function str_split;
 
 class AsYouTypeFormatterTest extends TestCase
@@ -1313,5 +1318,39 @@ class AsYouTypeFormatterTest extends TestCase
         }
 
         self::assertSame('00 61 0 2 3661 8300', $output);
+    }
+
+    /**
+     * @return array<string,array{string,bool}>
+     */
+    public static function digitsAndOtherCharacters(): array
+    {
+        return [
+            'zero' => ['0', true],
+            'nine' => ['9', true],
+            'nothing' => ['', false],
+            'a letter' => ['a', false],
+            'a space' => [' ', false],
+            'a plus sign' => ['+', false],
+            'a line break' => ["\n", false],
+            'a digit and a letter' => ['7a', false],
+            'a full-width digit' => ['７', false],
+            'an Arabic-Indic digit' => ['٣', false],
+        ];
+    }
+
+    /**
+     * An ASCII digit skips the regular expression and the normalizing. The check for it has to
+     * answer what ctype_digit() does, also on a PHP without the ctype extension.
+     */
+    #[DataProvider('digitsAndOtherCharacters')]
+    public function testAsciiDigitCheck(string $char, bool $expected): void
+    {
+        $isAsciiDigit = new ReflectionMethod(AsYouTypeFormatter::class, 'isAsciiDigit');
+
+        self::assertSame($expected, $isAsciiDigit->invoke(null, $char));
+        if (function_exists('ctype_digit')) {
+            self::assertSame($expected, ctype_digit($char));
+        }
     }
 }
