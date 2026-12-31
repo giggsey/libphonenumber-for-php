@@ -215,6 +215,41 @@ class PhoneMetadata
         return $this->generalDesc ??= self::newDesc(static::GENERAL_DESC);
     }
 
+    /**
+     * The national number pattern of the general description, or an empty string if there is none.
+     * PhoneNumberUtil reads it here where it needs nothing else of the description, because this
+     * does not make the PhoneNumberDesc.
+     *
+     * @internal
+     */
+    public function getGeneralNationalNumberPattern(): string
+    {
+        return $this->generalDesc !== null
+            ? $this->generalDesc->getNationalNumberPattern()
+            : static::GENERAL_DESC[0] ?? '';
+    }
+
+    /**
+     * The possible lengths of the general description, the same way.
+     *
+     * @internal
+     * @return int[]
+     */
+    public function getGeneralPossibleLengths(): array
+    {
+        if ($this->generalDesc !== null) {
+            return $this->generalDesc->getPossibleLength();
+        }
+
+        $data = static::GENERAL_DESC;
+        if ($data === null) {
+            return [];
+        }
+
+        // A description without data has the possible length of PhoneNumberDesc::empty().
+        return $data === [] ? [-1] : $data[2];
+    }
+
     public function hasFixedLine(): bool
     {
         return $this->getFixedLine() !== null;

@@ -167,6 +167,34 @@ class PhoneNumberUtilWithOverrides extends PhoneNumberUtil
         return parent::getRegionCodeForCountryCode($countryCallingCode);
     }
 
+    public function getMetadataForRegion(?string $regionCode): ?PhoneMetadata
+    {
+        self::$calls[__FUNCTION__] = true;
+
+        return parent::getMetadataForRegion($regionCode);
+    }
+
+    protected function prefixNumberWithCountryCallingCode(int $countryCallingCode, PhoneNumberFormat $numberFormat, string &$formattedNumber): void
+    {
+        self::$calls[__FUNCTION__] = true;
+
+        parent::prefixNumberWithCountryCallingCode($countryCallingCode, $numberFormat, $formattedNumber);
+    }
+
+    protected function maybeAppendFormattedExtension(PhoneNumber $number, ?PhoneMetadata $metadata, PhoneNumberFormat $numberFormat, string &$formattedNumber): void
+    {
+        self::$calls[__FUNCTION__] = true;
+
+        parent::maybeAppendFormattedExtension($number, $metadata, $numberFormat, $formattedNumber);
+    }
+
+    protected static function normalizeHelper(string $number, array $normalizationReplacements, bool $removeNonMatches): string
+    {
+        self::$calls[__FUNCTION__] = true;
+
+        return parent::normalizeHelper($number, $normalizationReplacements, $removeNonMatches);
+    }
+
     public function chooseFormattingPatternForNumber(array $availableFormats, string $nationalNumber): ?NumberFormat
     {
         self::$calls[__FUNCTION__] = true;

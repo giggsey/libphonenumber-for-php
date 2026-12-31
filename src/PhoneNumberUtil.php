@@ -38,6 +38,7 @@ use function str_replace;
 use function str_starts_with;
 use function strlen;
 use function strpos;
+use function strspn;
 use function strtolower;
 use function strtoupper;
 use function strtr;
@@ -673,7 +674,11 @@ class PhoneNumberUtil
         if ($this->countryCallingCodeToRegionCodeMap === CountryCodeToRegionCodeMap::COUNTRY_CODE_TO_REGION_CODE_MAP) {
             // The build already worked these out for the default map.
             $this->supportedRegionsLookup = CountryCodeToRegionCodeMap::SUPPORTED_REGIONS;
-            $this->supportedRegions = array_keys(CountryCodeToRegionCodeMap::SUPPORTED_REGIONS);
+            if (!$this->shortcutsAllowed) {
+                // A subclass can read the list. This class makes it when getSupportedRegions() is
+                // asked for it, which most requests never do.
+                $this->supportedRegions = array_keys(CountryCodeToRegionCodeMap::SUPPORTED_REGIONS);
+            }
             $this->countryCodesForNonGeographicalRegion = CountryCodeToRegionCodeMap::NON_GEOGRAPHICAL_COUNTRY_CODES;
             return;
         }
@@ -911,6 +916,11 @@ class PhoneNumberUtil
      */
     public function getSupportedRegions(): array
     {
+        if ($this->supportedRegions === [] && $this->supportedRegionsLookup !== []) {
+            // The list that init() left for now.
+            $this->supportedRegions = array_keys($this->supportedRegionsLookup);
+        }
+
         return $this->supportedRegions;
     }
 
@@ -1172,17 +1182,17 @@ class PhoneNumberUtil
                 ? $this->leadingDigits[$regionCode] ?? null
                 : $this->getMetadataForRegion($regionCode)->getLeadingDigits();
             if ($leadingDigits !== null) {
-                $nbMatches = preg_match(
-                    '/' . $leadingDigits . '/',
-                    $nationalNumber,
-                    $matches,
-                    PREG_OFFSET_CAPTURE
-                );
-                if ($nbMatches > 0 && (int) $matches[0][1] === 0) {
+                // Whether the number starts with the leading digits, like lookingAt() in the Java
+                // version. Most leading digits are only digits, and need no regular expression.
+                if (strspn($leadingDigits, '0123456789') === strlen($leadingDigits)
+                    ? str_starts_with($nationalNumber, $leadingDigits)
+                    : preg_match('/^(?:' . $leadingDigits . ')/', $nationalNumber) === 1
+                ) {
                     return $regionCode;
                 }
             } else {
-                $metadata = $this->getMetadataForRegion($regionCode);
+                // The region comes from the map of calling codes, so this class knows it has metadata.
+                $metadata = $this->shortcutsAllowed ? $this->metadataSource->getMetadataForRegion($regionCode) : $this->getMetadataForRegion($regionCode);
                 $typeValue = $this->findNumberTypeValue($nationalNumber, $metadata);
                 if ($typeValue !== null
                     ? $typeValue !== self::UNKNOWN_TYPE_VALUE
@@ -1501,6 +1511,10 @@ class PhoneNumberUtil
         if ($numberFormat === PhoneNumberFormat::E164) {
             // Early exit for E164 case (even if the country calling code is invalid) since no formatting
             // of the national number needs to be applied. Extensions are not formatted.
+            if ($this->shortcutsAllowed) {
+                // What prefixNumberWithCountryCallingCode() makes of it.
+                return self::PLUS_SIGN . $countryCallingCode . $nationalSignificantNumber;
+            }
             $formattedNumber .= $nationalSignificantNumber;
             $this->prefixNumberWithCountryCallingCode($countryCallingCode, PhoneNumberFormat::E164, $formattedNumber);
             return $formattedNumber;
@@ -1516,6 +1530,11 @@ class PhoneNumberUtil
             $metadata = $regionCodes[0] === self::REGION_CODE_FOR_NON_GEO_ENTITY
                 ? $this->metadataSource->getMetadataForNonGeographicalRegion($countryCallingCode)
                 : $this->metadataSource->getMetadataForRegion($regionCodes[0]);
+            if ($numberFormat === PhoneNumberFormat::NATIONAL && !$number->hasExtension()) {
+                // The national format has no country calling code in front, and this number has
+                // no extension to append.
+                return $this->formatNsn($nationalSignificantNumber, $metadata, $numberFormat);
+            }
         } else {
             if (!$this->hasValidCountryCallingCode($countryCallingCode)) {
                 $formattedNumber .= $nationalSignificantNumber;
@@ -2141,7 +2160,7 @@ class PhoneNumberUtil
             // since the original number could be a valid short number.
             // Most numbers have one of the possible lengths. Looking for it here first means that they
             // need no testNumberLength(), which would load two enums.
-            if (in_array(strlen($potentialNationalNumber), $regionMetadata->getGeneralDesc()?->getPossibleLength() ?? [], true)
+            if (in_array(strlen($potentialNationalNumber), $regionMetadata->getGeneralPossibleLengths(), true)
                 || $this->testNumberLength($potentialNationalNumber, $regionMetadata) === ValidationResult::TOO_LONG) {
                 $normalizedNationalNumber = $potentialNationalNumber;
             } else {
@@ -2163,6 +2182,12 @@ class PhoneNumberUtil
             }
         }
         $phoneNumber->setCountryCode($countryCode);
+        if ($normalizedNationalNumber[0] !== '0') {
+            // Most numbers: nothing to take off, and no leading zeros to count.
+            $phoneNumber->setNationalNumber($normalizedNationalNumber);
+
+            return true;
+        }
         static::setItalianLeadingZerosForPhoneNumber($normalizedNationalNumber, $phoneNumber);
         $phoneNumber->setNationalNumber((int) $normalizedNationalNumber === 0 ? '0' : ltrim($normalizedNationalNumber, '0'));
 
@@ -2191,7 +2216,7 @@ class PhoneNumberUtil
         }
 
         // If the original number was viable, and the resultant number is not, we return.
-        $generalPattern = '/^(?:' . $metadata->getGeneralDesc()?->getNationalNumberPattern() . ')$/ui';
+        $generalPattern = '/^(?:' . $metadata->getGeneralNationalNumberPattern() . ')$/ui';
         $numberWithoutPrefix = substr($number, strlen($groups[0]));
         if (preg_match($generalPattern, $number) === 1 && preg_match($generalPattern, $numberWithoutPrefix) !== 1) {
             return $number;
@@ -3038,6 +3063,13 @@ class PhoneNumberUtil
      */
     public static function normalizeDiallableCharsOnly(string $number): string
     {
+        if (static::class === self::class) {
+            // The diallable characters are ASCII digits, "+", "*" and "#". They stay as they are,
+            // and no other character becomes one of them, so this removes what normalizeHelper()
+            // removes.
+            return preg_replace('/[^0-9+*#]+/', '', $number) ?? '';
+        }
+
         return static::normalizeHelper($number, static::DIALLABLE_CHAR_MAPPINGS, true /* remove non matches */);
     }
 

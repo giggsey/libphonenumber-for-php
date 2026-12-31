@@ -294,6 +294,162 @@ class PhoneNumberUtilShortcutsTest extends PhoneNumberUtilShortcutsTestCase
     }
 
     /**
+     * @return array<string,array{int,string,?string}> A country calling code, a national number
+     *                                                 and the region of the number
+     */
+    public static function numbersOfSharedCallingCodes(): array
+    {
+        return [
+            'first region, which has no leading digits' => [1, '6502530000', 'US'],
+            'leading digits that are only digits' => [1, '2423456789', 'BS'],
+            'second region without leading digits' => [1, '6045550123', 'CA'],
+            'leading digits with alternatives, the first' => [1, '8002345678', 'US'],
+            'leading digits with alternatives' => [1, '8092345678', 'DO'],
+            'leading digits with alternatives, the last' => [1, '8765230123', 'JM'],
+            'the last region' => [1, '3406421234', 'VI'],
+            'the leading digits are not at the start' => [1, '1242345678', null],
+            'only some of the leading digits' => [1, '24', null],
+            'leading digits that are a character class' => [7, '9123456789', 'RU'],
+            'one leading digit' => [7, '7012345678', 'KZ'],
+            'no region has these leading digits' => [7, '1234567890', null],
+            'no region has leading digits' => [44, '1534456789', 'JE'],
+        ];
+    }
+
+    #[DataProvider('numbersOfSharedCallingCodes')]
+    public function testRegionOfANumberOfASharedCallingCode(int $countryCode, string $nationalNumber, ?string $region): void
+    {
+        $number = (new PhoneNumber())->setCountryCode($countryCode)->setNationalNumber($nationalNumber);
+
+        self::assertSame($region, self::$phoneUtil->getRegionCodeForNumber($number));
+        self::assertSame($region, self::$withoutShortcuts->getRegionCodeForNumber($number));
+    }
+
+    /**
+     * PhoneNumberUtil makes the list of supported regions of this library's map when it is asked
+     * for it. A subclass has it from the start, because it can read the property.
+     */
+    public function testListOfSupportedRegions(): void
+    {
+        PhoneNumberUtil::resetInstance();
+        $phoneUtil = PhoneNumberUtil::getInstance();
+        PhoneNumberUtil::resetInstance();
+        $list = new ReflectionProperty(PhoneNumberUtil::class, 'supportedRegions');
+
+        $before = $list->getValue($phoneUtil);
+        $regions = $phoneUtil->getSupportedRegions();
+        $after = $list->getValue($phoneUtil);
+
+        self::assertSame([], $before);
+        self::assertCount(count(CountryCodeToRegionCodeMap::SUPPORTED_REGIONS), $regions);
+        self::assertSame(CountryCodeToRegionCodeMap::SUPPORTED_REGIONS, array_fill_keys($regions, true));
+        self::assertSame($regions, $after);
+
+        // A list that is there is not made again.
+        $withList = PhoneNumberUtil::getInstance();
+        PhoneNumberUtil::resetInstance();
+        $list->setValue($withList, ['GB']);
+        self::assertSame(['GB'], $withList->getSupportedRegions());
+
+        PhoneNumberUtilWithoutShortcuts::resetInstance();
+        self::$withoutShortcuts = PhoneNumberUtilWithoutShortcuts::getInstance();
+        self::assertSame($regions, $list->getValue(self::$withoutShortcuts));
+        self::assertSame($regions, self::$withoutShortcuts->getSupportedRegions());
+
+        // A map without regions.
+        $phoneUtil = PhoneNumberUtil::getInstance('libphonenumber\data\PhoneNumberMetadata_', [1 => [], 800 => ['001']]);
+        PhoneNumberUtil::resetInstance();
+        self::assertSame([], $phoneUtil->getSupportedRegions());
+        self::assertSame([800], $phoneUtil->getSupportedGlobalNetworkCallingCodes());
+    }
+
+    /**
+     * @return array<string,array{string,string}>
+     */
+    public static function charactersToDial(): array
+    {
+        return [
+            'digits' => ['0123456789', '0123456789'],
+            'the other diallable characters' => ['+*#', '+*#'],
+            'punctuation' => ['+44 (0) 20-7031.3000 #5*', '+4402070313000#5*'],
+            'letters' => ['1-800-Flowers', '1800'],
+            'digits of other scripts' => ["\u{FF11}\u{0662}3", '3'],
+            'other plus signs and stars' => ["\u{FF0B}1\u{2217}\u{FF0A}\u{FF03}", '1'],
+            'a letter whose upper case has two letters' => ["1\u{DF}2", '12'],
+            'malformed UTF-8' => ["1\xC3" . "2\xE2\x82" . "3\x80", '123'],
+            'control characters' => ["1\0" . "2\n3", '123'],
+            'nothing to dial' => ['abc', ''],
+            'nothing' => ['', ''],
+        ];
+    }
+
+    #[DataProvider('charactersToDial')]
+    public function testDiallableCharacters(string $number, string $expected): void
+    {
+        self::assertSame($expected, PhoneNumberUtil::normalizeDiallableCharsOnly($number));
+        self::assertSame($expected, PhoneNumberUtilWithoutShortcuts::normalizeDiallableCharsOnly($number));
+    }
+
+    /**
+     * The shorter routes of format() for the two formats that need the least.
+     */
+    public function testFormatsWithAndWithoutExtension(): void
+    {
+        foreach ([self::$phoneUtil, self::$withoutShortcuts] as $phoneUtil) {
+            $number = self::number('2070313000');
+            self::assertSame('+442070313000', $phoneUtil->format($number, PhoneNumberFormat::E164));
+            self::assertSame('020 7031 3000', $phoneUtil->format($number, PhoneNumberFormat::NATIONAL));
+            self::assertSame('+44 20 7031 3000', $phoneUtil->format($number, PhoneNumberFormat::INTERNATIONAL));
+
+            $number->setExtension('5');
+            self::assertSame('+442070313000', $phoneUtil->format($number, PhoneNumberFormat::E164));
+            self::assertSame('020 7031 3000 x5', $phoneUtil->format($number, PhoneNumberFormat::NATIONAL));
+            self::assertSame('+44 20 7031 3000 x5', $phoneUtil->format($number, PhoneNumberFormat::INTERNATIONAL));
+
+            // An empty extension is none.
+            $number->setExtension('');
+            self::assertSame('020 7031 3000', $phoneUtil->format($number, PhoneNumberFormat::NATIONAL));
+
+            // A calling code that is not one, and a number with leading zeros.
+            $number = (new PhoneNumber())->setCountryCode(999)->setNationalNumber('12345');
+            self::assertSame('+99912345', $phoneUtil->format($number, PhoneNumberFormat::E164));
+            self::assertSame('12345', $phoneUtil->format($number, PhoneNumberFormat::NATIONAL));
+            $number = (new PhoneNumber())->setCountryCode(39)->setNationalNumber('236618300')->setItalianLeadingZero(true);
+            self::assertSame('+390236618300', $phoneUtil->format($number, PhoneNumberFormat::E164));
+            self::assertSame('02 3661 8300', $phoneUtil->format($number, PhoneNumberFormat::NATIONAL));
+        }
+    }
+
+    /**
+     * @return array<string,array{string,string,string,bool,?int}> What is written, the region, the
+     *                                                             national number and its leading zeros
+     */
+    public static function numbersWithAndWithoutLeadingZeros(): array
+    {
+        return [
+            'no leading zero' => ['020 7031 3000', 'GB', '2070313000', false, null],
+            'a leading zero' => ['02 3661 8300', 'IT', '236618300', true, null],
+            'a leading zero, international' => ['+39 02 3661 8300', 'GB', '236618300', true, null],
+            'two leading zeros' => ['+39 0023 661 830', 'IT', '23661830', true, 2],
+            'only zeros' => ['+39 000', 'IT', '0', true, 2],
+            'a zero inside' => ['+39 320 1234567', 'IT', '3201234567', false, null],
+        ];
+    }
+
+    #[DataProvider('numbersWithAndWithoutLeadingZeros')]
+    public function testLeadingZerosOfAPlainNumber(string $written, string $region, string $nationalNumber, bool $leadingZero, ?int $numberOfLeadingZeros): void
+    {
+        $number = new PhoneNumber();
+        self::assertTrue((new ReflectionMethod(PhoneNumberUtil::class, 'parsePlainNumber'))->invoke(self::$phoneUtil, $written, $region, false, $number));
+
+        self::assertSame($nationalNumber, $number->getNationalNumber());
+        self::assertSame($leadingZero, $number->hasItalianLeadingZero());
+        self::assertSame($numberOfLeadingZeros !== null, $number->hasNumberOfLeadingZeros());
+        self::assertSame($numberOfLeadingZeros ?? 1, $number->getNumberOfLeadingZeros());
+        self::assertEquals(self::$withoutShortcuts->parse($written, $region), $number);
+    }
+
+    /**
      * The leading digits are those of the metadata of this library, so other metadata has its own.
      */
     public function testLeadingDigitsOfOtherMetadata(): void
@@ -529,9 +685,21 @@ class PhoneNumberUtilShortcutsTest extends PhoneNumberUtilShortcutsTestCase
                 static fn() => $subclass->getNumberType($number),
                 ['getRegionCodeForNumber', 'getNumberTypeHelper', 'isNumberMatchingDesc'],
             ],
+            'getRegionCodeForNumber' => [
+                static fn() => $subclass->getRegionCodeForNumber($number),
+                ['getRegionCodeForNumberFromRegionList', 'getMetadataForRegion', 'getNumberTypeHelper'],
+            ],
             'format' => [
                 static fn() => $subclass->format($number, PhoneNumberFormat::NATIONAL),
-                ['hasValidCountryCallingCode', 'getRegionCodeForCountryCode', 'chooseFormattingPatternForNumber', 'formatNsnUsingPattern'],
+                ['hasValidCountryCallingCode', 'getRegionCodeForCountryCode', 'chooseFormattingPatternForNumber', 'formatNsnUsingPattern', 'maybeAppendFormattedExtension', 'prefixNumberWithCountryCallingCode'],
+            ],
+            'format, E164' => [
+                static fn() => $subclass->format($number, PhoneNumberFormat::E164),
+                ['prefixNumberWithCountryCallingCode'],
+            ],
+            'normalizeDiallableCharsOnly' => [
+                static fn() => $subclass::normalizeDiallableCharsOnly('(020) 7031 3000'),
+                ['normalizeHelper'],
             ],
             'normalize' => [
                 static fn() => $subclass::normalize('(020) 7031 3000'),
