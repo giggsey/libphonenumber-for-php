@@ -59,7 +59,7 @@ class PhoneNumberMetadata_KH extends PhoneMetadata
         '/^(?=(?:1\d{9}|[1-9]\d{7,8})$)(?:(?:1900(?:1\d|2[09])\d{4})$(*MARK:4)|(?:1800(?:1\d|2[019])\d{4})$(*MARK:3))/',
     ];
 
-    protected const NUMBER_FORMAT_CHOICE = '/^(?:(?=(?:[1-9]))(?:(\d{2})(\d{3})(\d{3,4}))$(*MARK:0)|(?=(?:1))(?:(\d{4})(\d{3})(\d{3}))$(*MARK:1))/';
+    protected const NUMBER_FORMAT_CHOICE = '/^(?|(?=(?:[1-9]))(?:(\d{2})(\d{3})(\d{3,4}))$(*MARK:0)|(?=(?:1))(?:(\d{4})(\d{3})(\d{3}))$(*MARK:1))/';
 
     protected ?string $nationalPrefixForParsing = '0';
     protected ?string $internationalPrefix = '00[14-9]';

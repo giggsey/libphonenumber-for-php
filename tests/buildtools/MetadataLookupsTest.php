@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace libphonenumber\Tests\buildtools;
 
 use libphonenumber\buildtools\Builders\PhoneMetadataBuilder;
+use libphonenumber\data\PhoneNumberMetadata_GB;
 use libphonenumber\PhoneMetadata;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -189,5 +190,72 @@ class MetadataLookupsTest extends TestCase
 
         // A class without lookups, or without data for them, is fine too.
         $this->addToAssertionCount(1);
+    }
+
+    /**
+     * The search for the format of a number returns the groups of the format that it found, and
+     * no empty ones for the formats before it, which every search would have to fill in.
+     *
+     * @param class-string<PhoneMetadata> $class
+     */
+    #[DataProvider('metadataClasses')]
+    public function testFormatSearchReturnsOnlyTheGroupsOfTheFormatItFound(string $class): void
+    {
+        $metadata = new $class();
+
+        $descriptions = [
+            $metadata->getFixedLine(),
+            $metadata->getMobile(),
+            $metadata->getTollFree(),
+            $metadata->getPremiumRate(),
+            $metadata->getSharedCost(),
+            $metadata->getPersonalNumber(),
+            $metadata->getVoip(),
+            $metadata->getPager(),
+            $metadata->getUan(),
+            $metadata->getVoicemail(),
+            $metadata->getNoInternationalDialling(),
+        ];
+        $numbers = [];
+        foreach ($descriptions as $description) {
+            if ($description !== null && $description->hasExampleNumber()) {
+                $numbers[$description->getExampleNumber()] = true;
+            }
+        }
+
+        foreach ([false, true] as $international) {
+            [$formatChoice] = $metadata->getNumberFormatChoice($international);
+            if ($formatChoice === null) {
+                continue;
+            }
+            $formats = $international ? $metadata->intlNumberFormats() : $metadata->numberFormats();
+
+            foreach (array_keys($numbers) as $number) {
+                $number = (string) $number;
+                if (preg_match($formatChoice, $number, $found) !== 1) {
+                    continue;
+                }
+
+                self::assertArrayHasKey('MARK', $found);
+                $format = $formats[(int) $found['MARK']];
+                unset($found['MARK']);
+
+                self::assertSame(1, preg_match('/^(?:' . $format->getPattern() . ')$/', $number, $groups));
+                self::assertSame($groups, $found, $number . ' with ' . $formatChoice);
+            }
+        }
+
+        // A class without formats, or without an example number that has one, is fine too.
+        $this->addToAssertionCount(1);
+    }
+
+    public function testFormatSearchOfALaterFormat(): void
+    {
+        $formatChoice = (new PhoneNumberMetadata_GB())->getNumberFormatChoice(false)[0];
+
+        self::assertNotNull($formatChoice);
+        // The sixth format, after five with two or three groups each.
+        self::assertSame(1, preg_match($formatChoice, '2070313000', $found));
+        self::assertSame(['2070313000', '20', '7031', '3000', 'MARK' => '5'], $found);
     }
 }

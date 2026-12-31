@@ -46,7 +46,7 @@ class PhoneNumberMetadata_TV extends PhoneMetadata
         '/^(?=(?:(?:2|7\d\d|90)\d{4})$)(?:(?:(?:7[01]\d|90)\d{4})$(*MARK:1))/',
     ];
 
-    protected const NUMBER_FORMAT_CHOICE = '/^(?:(?=(?:2))(?:(\d{2})(\d{3}))$(*MARK:0)|(?=(?:90))(?:(\d{2})(\d{4}))$(*MARK:1)|(?=(?:7))(?:(\d{2})(\d{5}))$(*MARK:2))/';
+    protected const NUMBER_FORMAT_CHOICE = '/^(?|(?=(?:2))(?:(\d{2})(\d{3}))$(*MARK:0)|(?=(?:90))(?:(\d{2})(\d{4}))$(*MARK:1)|(?=(?:7))(?:(\d{2})(\d{5}))$(*MARK:2))/';
 
     protected ?string $internationalPrefix = '00';
 }

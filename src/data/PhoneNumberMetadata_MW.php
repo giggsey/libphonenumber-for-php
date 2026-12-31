@@ -45,7 +45,7 @@ class PhoneNumberMetadata_MW extends PhoneMetadata
         9 => '/^(?=(?:(?:[1289]\d|31|77)\d{7}|1\d{6})$)(?:(?:111\d{6}|(?:2[12]|31|77|[89][89])\d{7})$(*MARK:1))/',
     ];
 
-    protected const NUMBER_FORMAT_CHOICE = '/^(?:(?=(?:1[2-9]))(?:(\d)(\d{3})(\d{3}))$(*MARK:0)|(?=(?:[1-37-9]))(?:(\d{3})(\d{2})(\d{2})(\d{2}))$(*MARK:1))/';
+    protected const NUMBER_FORMAT_CHOICE = '/^(?|(?=(?:1[2-9]))(?:(\d)(\d{3})(\d{3}))$(*MARK:0)|(?=(?:[1-37-9]))(?:(\d{3})(\d{2})(\d{2})(\d{2}))$(*MARK:1))/';
 
     protected ?string $nationalPrefixForParsing = '0';
     protected ?string $internationalPrefix = '00';

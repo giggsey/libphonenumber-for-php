@@ -47,7 +47,7 @@ class PhoneNumberMetadata_IQ extends PhoneMetadata
         '/^(?=(?:(?:1|7\d\d)\d{7}|[2-6]\d{7,8})$)(?:(?:7[3-9]\d{8})$(*MARK:1))/',
     ];
 
-    protected const NUMBER_FORMAT_CHOICE = '/^(?:(?=(?:1))(?:(\d)(\d{3})(\d{4}))$(*MARK:0)|(?=(?:[2-6]))(?:(\d{2})(\d{3})(\d{3,4}))$(*MARK:1)|(?=(?:7))(?:(\d{3})(\d{3})(\d{4}))$(*MARK:2))/';
+    protected const NUMBER_FORMAT_CHOICE = '/^(?|(?=(?:1))(?:(\d)(\d{3})(\d{4}))$(*MARK:0)|(?=(?:[2-6]))(?:(\d{2})(\d{3})(\d{3,4}))$(*MARK:1)|(?=(?:7))(?:(\d{3})(\d{3})(\d{4}))$(*MARK:2))/';
 
     protected ?string $nationalPrefixForParsing = '0';
     protected ?string $internationalPrefix = '00';

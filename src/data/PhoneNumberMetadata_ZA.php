@@ -72,7 +72,7 @@ class PhoneNumberMetadata_ZA extends PhoneMetadata
         '/^(?=(?:[1-79]\d{8}|8\d{4,9})$)(?:(?:861\d{6,7})$(*MARK:9))/',
     ];
 
-    protected const NUMBER_FORMAT_CHOICE = '/^(?:(?=(?:8[1-4]))(?:(\d{2})(\d{3,4}))$(*MARK:0)|(?=(?:8[1-4]))(?:(\d{2})(\d{3})(\d{2,3}))$(*MARK:1)|(?=(?:860))(?:(\d{3})(\d{3})(\d{3}))$(*MARK:2)|(?=(?:[1-9]))(?:(\d{2})(\d{3})(\d{4}))$(*MARK:3)|(?=(?:8))(?:(\d{3})(\d{3})(\d{4}))$(*MARK:4))/';
+    protected const NUMBER_FORMAT_CHOICE = '/^(?|(?=(?:8[1-4]))(?:(\d{2})(\d{3,4}))$(*MARK:0)|(?=(?:8[1-4]))(?:(\d{2})(\d{3})(\d{2,3}))$(*MARK:1)|(?=(?:860))(?:(\d{3})(\d{3})(\d{3}))$(*MARK:2)|(?=(?:[1-9]))(?:(\d{2})(\d{3})(\d{4}))$(*MARK:3)|(?=(?:8))(?:(\d{3})(\d{3})(\d{4}))$(*MARK:4))/';
 
     protected ?string $nationalPrefixForParsing = '0';
     protected ?string $internationalPrefix = '00';

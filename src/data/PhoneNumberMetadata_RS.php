@@ -63,7 +63,7 @@ class PhoneNumberMetadata_RS extends PhoneMetadata
         '/^(?=(?:38[02-9]\d{6,9}|6\d{7,9}|90\d{4,8}|38\d{5,6}|(?:7\d\d|800)\d{3,9}|(?:[12]\d|3[0-79])\d{5,10})$)(?:(?:800\d{3,9})$(*MARK:3)|(?:7[06]\d{4,10})$(*MARK:9)|(?:(?:11[1-9]\d|(?:2[389]|39)(?:0[2-9]|[2-9]\d))\d{3,8}|(?:1[02-9]|2[0-24-7]|3[0-8])[2-9]\d{4,9})$(*MARK:0))/',
     ];
 
-    protected const NUMBER_FORMAT_CHOICE = '/^(?:(?=(?:(?:2[389]|39)0|[7-9]))(?:(\d{3})(\d{3,9}))$(*MARK:0)|(?=(?:[1-36]))(?:(\d{2})(\d{5,10}))$(*MARK:1))/';
+    protected const NUMBER_FORMAT_CHOICE = '/^(?|(?=(?:(?:2[389]|39)0|[7-9]))(?:(\d{3})(\d{3,9}))$(*MARK:0)|(?=(?:[1-36]))(?:(\d{2})(\d{5,10}))$(*MARK:1))/';
 
     protected ?string $nationalPrefixForParsing = '0';
     protected ?string $internationalPrefix = '00';

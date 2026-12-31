@@ -38,7 +38,7 @@ class PhoneNumberMetadata_CY extends PhoneMetadata
         8 => '/^(?=(?:(?:[279]\d|[58]0)\d{6})$)(?:(?:90[09]\d{5})$(*MARK:4)|(?:800\d{5})$(*MARK:3)|(?:80[1-9]\d{5})$(*MARK:5)|(?:700\d{5})$(*MARK:7)|(?:(?:50|77)\d{6})$(*MARK:9)|(?=(?:2[2-6]\d{6})$)(?:9(?:10|[4-79]\d)\d{5})$(*MARK:2)|(?:2[2-6]\d{6})$(*MARK:0)|(?:9(?:10|[4-79]\d)\d{5})$(*MARK:1))/',
     ];
 
-    protected const NUMBER_FORMAT_CHOICE = '/^(?:(?=(?:[257-9]))(?:(\d{2})(\d{6}))$(*MARK:0))/';
+    protected const NUMBER_FORMAT_CHOICE = '/^(?|(?=(?:[257-9]))(?:(\d{2})(\d{6}))$(*MARK:0))/';
 
     protected ?string $internationalPrefix = '00';
     protected bool $mobileNumberPortableRegion = true;

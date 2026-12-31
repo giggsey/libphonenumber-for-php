@@ -38,7 +38,7 @@ class PhoneNumberMetadata_GI extends PhoneMetadata
         8 => '/^(?=(?:(?:[25]\d|60)\d{6})$)(?:(?=(?:2190[0-2]\d{3}|2(?:0(?:[02]\d|3[01])|16[24-9]|2[2-5]\d)\d{4})$)(?:5251[0-4]\d{3}|(?:5(?:[146-8]\d\d|250)|60(?:1[01]|6\d))\d{4})$(*MARK:2)|(?:2190[0-2]\d{3}|2(?:0(?:[02]\d|3[01])|16[24-9]|2[2-5]\d)\d{4})$(*MARK:0)|(?:5251[0-4]\d{3}|(?:5(?:[146-8]\d\d|250)|60(?:1[01]|6\d))\d{4})$(*MARK:1))/',
     ];
 
-    protected const NUMBER_FORMAT_CHOICE = '/^(?:(?=(?:2))(?:(\d{3})(\d{5}))$(*MARK:0))/';
+    protected const NUMBER_FORMAT_CHOICE = '/^(?|(?=(?:2))(?:(\d{3})(\d{5}))$(*MARK:0))/';
 
     protected ?string $internationalPrefix = '00';
     protected bool $mobileNumberPortableRegion = true;

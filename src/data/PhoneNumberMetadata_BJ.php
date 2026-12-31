@@ -38,7 +38,7 @@ class PhoneNumberMetadata_BJ extends PhoneMetadata
         10 => '/^(?=(?:01\d{8})$)(?:(?=(?:012\d{7})$)(?:01(?:2[5-9]|[4-69]\d)\d{6})$(*MARK:2)|(?:012\d{7})$(*MARK:0)|(?:01(?:2[5-9]|[4-69]\d)\d{6})$(*MARK:1))/',
     ];
 
-    protected const NUMBER_FORMAT_CHOICE = '/^(?:(?=(?:0))(?:(\d{2})(\d{2})(\d{2})(\d{2})(\d{2}))$(*MARK:0))/';
+    protected const NUMBER_FORMAT_CHOICE = '/^(?|(?=(?:0))(?:(\d{2})(\d{2})(\d{2})(\d{2})(\d{2}))$(*MARK:0))/';
 
     protected ?string $internationalPrefix = '00';
     protected bool $mobileNumberPortableRegion = true;

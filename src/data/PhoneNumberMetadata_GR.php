@@ -53,7 +53,7 @@ class PhoneNumberMetadata_GR extends PhoneMetadata
         '/^(?=(?:5005000\d{3}|8\d{9,11}|(?:[269]\d|70)\d{8})$)(?:(?:800\d{7,9})$(*MARK:3))/',
     ];
 
-    protected const NUMBER_FORMAT_CHOICE = '/^(?:(?=(?:21|7))(?:(\d{2})(\d{4})(\d{4}))$(*MARK:0)|(?=(?:2(?:2|3[2-57-9]|4[2-469]|5[2-59]|6[2-9]|7[2-69]|8[2-49])|5))(?:(\d{4})(\d{6}))$(*MARK:1)|(?=(?:[2689]))(?:(\d{3})(\d{3})(\d{4}))$(*MARK:2)|(?=(?:8))(?:(\d{3})(\d{3,4})(\d{5}))$(*MARK:3))/';
+    protected const NUMBER_FORMAT_CHOICE = '/^(?|(?=(?:21|7))(?:(\d{2})(\d{4})(\d{4}))$(*MARK:0)|(?=(?:2(?:2|3[2-57-9]|4[2-469]|5[2-59]|6[2-9]|7[2-69]|8[2-49])|5))(?:(\d{4})(\d{6}))$(*MARK:1)|(?=(?:[2689]))(?:(\d{3})(\d{3})(\d{4}))$(*MARK:2)|(?=(?:8))(?:(\d{3})(\d{3,4})(\d{5}))$(*MARK:3))/';
 
     protected ?string $internationalPrefix = '00';
     protected bool $mobileNumberPortableRegion = true;

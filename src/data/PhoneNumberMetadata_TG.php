@@ -38,7 +38,7 @@ class PhoneNumberMetadata_TG extends PhoneMetadata
         8 => '/^(?=(?:[279]\d{7})$)(?:(?=(?:2(?:2[2-7]|3[23]|4[45]|55|6[67]|77)\d{5})$)(?:(?:7[0-389]|9[0-36-9])\d{6})$(*MARK:2)|(?:2(?:2[2-7]|3[23]|4[45]|55|6[67]|77)\d{5})$(*MARK:0)|(?:(?:7[0-389]|9[0-36-9])\d{6})$(*MARK:1))/',
     ];
 
-    protected const NUMBER_FORMAT_CHOICE = '/^(?:(?=(?:[279]))(?:(\d{2})(\d{2})(\d{2})(\d{2}))$(*MARK:0))/';
+    protected const NUMBER_FORMAT_CHOICE = '/^(?|(?=(?:[279]))(?:(\d{2})(\d{2})(\d{2})(\d{2}))$(*MARK:0))/';
 
     protected ?string $internationalPrefix = '00';
 }

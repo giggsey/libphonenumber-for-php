@@ -39,7 +39,7 @@ class PhoneNumberMetadata_VE extends PhoneMetadata
         10 => '/^(?=(?:[68]00\d{7}|(?:[24]\d|[59]0)\d{8})$)(?:(?:90[01]\d{7})$(*MARK:4)|(?:800\d{7})$(*MARK:3)|(?:501\d{7})$(*MARK:9)|(?=(?:(?:2(?:12|3[457-9]|[467]\d|[58][1-9]|9[1-6])|[4-6]00)\d{7})$)(?:4(?:1[24-8]|2[246])\d{7})$(*MARK:2)|(?:(?:2(?:12|3[457-9]|[467]\d|[58][1-9]|9[1-6])|[4-6]00)\d{7})$(*MARK:0)|(?:4(?:1[24-8]|2[246])\d{7})$(*MARK:1))/',
     ];
 
-    protected const NUMBER_FORMAT_CHOICE = '/^(?:(?=(?:[24-689]))(?:(\d{3})(\d{7}))$(*MARK:0))/';
+    protected const NUMBER_FORMAT_CHOICE = '/^(?|(?=(?:[24-689]))(?:(\d{3})(\d{7}))$(*MARK:0))/';
 
     protected ?string $nationalPrefixForParsing = '0';
     protected ?string $internationalPrefix = '00';

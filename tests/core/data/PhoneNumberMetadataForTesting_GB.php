@@ -47,7 +47,7 @@ class PhoneNumberMetadataForTesting_GB extends PhoneMetadata
         '/^(?=(?:\d{10})$)(?:(?:9[018]\d{8})$(*MARK:4)|(?:80\d{8})$(*MARK:3)|(?:8(?:4[3-5]|7[0-2])\d{7})$(*MARK:5)|(?:56\d{8})$(*MARK:6)|(?:70\d{8})$(*MARK:7)|(?:76\d{8})$(*MARK:8)|(?=(?:[1-6]\d{9})$)(?:7[1-57-9]\d{8})$(*MARK:2)|(?:[1-6]\d{9})$(*MARK:0)|(?:7[1-57-9]\d{8})$(*MARK:1))/',
     ];
 
-    protected const NUMBER_FORMAT_CHOICE = '/^(?:(?=(?:[1-59]|[78]0))(?:(\d{2})(\d{4})(\d{4}))$(*MARK:0)|(?=(?:6))(?:(\d)(\d{3})(\d{3})(\d{3}))$(*MARK:1)|(?=(?:7[1-57-9]))(?:(\d{4})(\d{3})(\d{3}))$(*MARK:2)|(?=(?:8[47]))(?:(\d{3})(\d{3})(\d{4}))$(*MARK:3))/';
+    protected const NUMBER_FORMAT_CHOICE = '/^(?|(?=(?:[1-59]|[78]0))(?:(\d{2})(\d{4})(\d{4}))$(*MARK:0)|(?=(?:6))(?:(\d)(\d{3})(\d{3})(\d{3}))$(*MARK:1)|(?=(?:7[1-57-9]))(?:(\d{4})(\d{3})(\d{3}))$(*MARK:2)|(?=(?:8[47]))(?:(\d{3})(\d{3})(\d{4}))$(*MARK:3))/';
 
     protected ?string $nationalPrefixForParsing = '0';
     protected ?string $internationalPrefix = '00';

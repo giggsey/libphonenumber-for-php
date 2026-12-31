@@ -62,7 +62,7 @@ class PhoneNumberMetadata_IS extends PhoneMetadata
         9 => '/^(?=(?:(?:38\d|[4-9])\d{6})$)(?:(?:(?:38[589]\d\d|6(?:1[1-8]|2[0-6]|3[026-9]|4[014679]|5[0159]|6[0-69]|70|8[06-8]|9\d)|7(?:5[057]|[6-9]\d)|8(?:2[0-59]|[3-69]\d|8[238]))\d{4})$(*MARK:1))/',
     ];
 
-    protected const NUMBER_FORMAT_CHOICE = '/^(?:(?=(?:[4-9]))(?:(\d{3})(\d{4}))$(*MARK:0)|(?=(?:3))(?:(\d{3})(\d{3})(\d{3}))$(*MARK:1))/';
+    protected const NUMBER_FORMAT_CHOICE = '/^(?|(?=(?:[4-9]))(?:(\d{3})(\d{4}))$(*MARK:0)|(?=(?:3))(?:(\d{3})(\d{3})(\d{3}))$(*MARK:1))/';
 
     protected ?string $internationalPrefix = '00|1(?:0(?:01|[12]0)|100)';
     protected ?string $preferredInternationalPrefix = '00';

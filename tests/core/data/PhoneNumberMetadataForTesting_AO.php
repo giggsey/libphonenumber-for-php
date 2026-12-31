@@ -39,7 +39,7 @@ class PhoneNumberMetadataForTesting_AO extends PhoneMetadata
         9 => '/^(?=(?:[29]\d{8})$)(?:(?=(?:2\d(?:[26-9]\d|\d[26-9])\d{5})$)(?:9[1-3]\d{7})$(*MARK:2)|(?:2\d(?:[26-9]\d|\d[26-9])\d{5})$(*MARK:0)|(?:9[1-3]\d{7})$(*MARK:1))/',
     ];
 
-    protected const NUMBER_FORMAT_CHOICE = '/^(?:(?:(\d{3})(\d{3})(\d{3}))$(*MARK:0))/';
+    protected const NUMBER_FORMAT_CHOICE = '/^(?|(?:(\d{3})(\d{3})(\d{3}))$(*MARK:0))/';
 
     protected ?string $nationalPrefixForParsing = '0~0';
     protected ?string $internationalPrefix = '00';

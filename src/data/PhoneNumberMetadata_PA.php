@@ -53,7 +53,7 @@ class PhoneNumberMetadata_PA extends PhoneMetadata
         11 => '/^(?=(?:(?:00800|8\d{3})\d{6}|[68]\d{7}|[1-57-9]\d{6})$)(?:(?:800\d{4,5}|(?:00800|800\d)\d{6})$(*MARK:3))/',
     ];
 
-    protected const NUMBER_FORMAT_CHOICE = '/^(?:(?=(?:[1-57-9]))(?:(\d{3})(\d{4}))$(*MARK:0)|(?=(?:[68]))(?:(\d{4})(\d{4}))$(*MARK:1)|(?=(?:8))(?:(\d{3})(\d{3})(\d{4}))$(*MARK:2))/';
+    protected const NUMBER_FORMAT_CHOICE = '/^(?|(?=(?:[1-57-9]))(?:(\d{3})(\d{4}))$(*MARK:0)|(?=(?:[68]))(?:(\d{4})(\d{4}))$(*MARK:1)|(?=(?:8))(?:(\d{3})(\d{3})(\d{4}))$(*MARK:2))/';
 
     protected ?string $internationalPrefix = '00';
     protected bool $mobileNumberPortableRegion = true;

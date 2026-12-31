@@ -54,7 +54,7 @@ class PhoneNumberMetadata_KE extends PhoneMetadata
         '/^(?=(?:(?:[17]\d\d|900)\d{6}|(?:2|80)0\d{6,7}|[4-6]\d{6,8})$)(?:(?:800[02-8]\d{5,6})$(*MARK:3))/',
     ];
 
-    protected const NUMBER_FORMAT_CHOICE = '/^(?:(?=(?:[24-6]))(?:(\d{2})(\d{5,7}))$(*MARK:0)|(?=(?:[17]))(?:(\d{3})(\d{6}))$(*MARK:1)|(?=(?:[89]))(?:(\d{3})(\d{3})(\d{3,4}))$(*MARK:2))/';
+    protected const NUMBER_FORMAT_CHOICE = '/^(?|(?=(?:[24-6]))(?:(\d{2})(\d{5,7}))$(*MARK:0)|(?=(?:[17]))(?:(\d{3})(\d{6}))$(*MARK:1)|(?=(?:[89]))(?:(\d{3})(\d{3})(\d{3,4}))$(*MARK:2))/';
 
     protected ?string $nationalPrefixForParsing = '0';
     protected ?string $internationalPrefix = '000';

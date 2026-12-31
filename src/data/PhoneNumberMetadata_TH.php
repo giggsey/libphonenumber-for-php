@@ -48,7 +48,7 @@ class PhoneNumberMetadata_TH extends PhoneMetadata
         13 => '/^(?=(?:(?:001800|[2-57]|[689]\d)\d{7}|1\d{7,9})$)(?:(?:(?:001800\d|1800)\d{6})$(*MARK:3))/',
     ];
 
-    protected const NUMBER_FORMAT_CHOICE = '/^(?:(?=(?:2))(?:(\d)(\d{3})(\d{4}))$(*MARK:0)|(?=(?:[13-9]))(?:(\d{2})(\d{3})(\d{3,4}))$(*MARK:1)|(?=(?:1))(?:(\d{4})(\d{3})(\d{3}))$(*MARK:2))/';
+    protected const NUMBER_FORMAT_CHOICE = '/^(?|(?=(?:2))(?:(\d)(\d{3})(\d{4}))$(*MARK:0)|(?=(?:[13-9]))(?:(\d{2})(\d{3})(\d{3,4}))$(*MARK:1)|(?=(?:1))(?:(\d{4})(\d{3})(\d{3}))$(*MARK:2))/';
 
     protected ?string $nationalPrefixForParsing = '0';
     protected ?string $internationalPrefix = '00[1-9]';

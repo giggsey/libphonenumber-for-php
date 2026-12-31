@@ -45,7 +45,7 @@ class PhoneNumberMetadata_NI extends PhoneMetadata
         8 => '/^(?=(?:(?:1800|[25-8]\d{3})\d{4})$)(?:(?:1800\d{4})$(*MARK:3)|(?=(?:2\d{7})$)(?:(?:5(?:5[0-7]|[78]\d)|6(?:20|3[035]|4[045]|5[05]|77|8[1-9]|9[059])|(?:7[5-8]|8\d)\d)\d{5})$(*MARK:2)|(?:2\d{7})$(*MARK:0)|(?:(?:5(?:5[0-7]|[78]\d)|6(?:20|3[035]|4[045]|5[05]|77|8[1-9]|9[059])|(?:7[5-8]|8\d)\d)\d{5})$(*MARK:1))/',
     ];
 
-    protected const NUMBER_FORMAT_CHOICE = '/^(?:(?=(?:[125-8]))(?:(\d{4})(\d{4}))$(*MARK:0))/';
+    protected const NUMBER_FORMAT_CHOICE = '/^(?|(?=(?:[125-8]))(?:(\d{4})(\d{4}))$(*MARK:0))/';
 
     protected ?string $internationalPrefix = '00';
 }

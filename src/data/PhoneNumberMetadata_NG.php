@@ -64,7 +64,7 @@ class PhoneNumberMetadata_NG extends PhoneMetadata
         '/^(?=(?:(?:20|9\d)\d{8}|[78]\d{9,13})$)(?:(?:800\d{7,11})$(*MARK:3)|(?:700\d{7,11})$(*MARK:9))/',
     ];
 
-    protected const NUMBER_FORMAT_CHOICE = '/^(?:(?=(?:[7-9]))(?:(\d{3})(\d{3})(\d{3,4}))$(*MARK:0)|(?=(?:20[129]))(?:(\d{3})(\d{3})(\d{4}))$(*MARK:1)|(?=(?:2))(?:(\d{4})(\d{2})(\d{4}))$(*MARK:2)|(?=(?:[78]))(?:(\d{3})(\d{4})(\d{4,5}))$(*MARK:3)|(?=(?:[78]))(?:(\d{3})(\d{5})(\d{5,6}))$(*MARK:4))/';
+    protected const NUMBER_FORMAT_CHOICE = '/^(?|(?=(?:[7-9]))(?:(\d{3})(\d{3})(\d{3,4}))$(*MARK:0)|(?=(?:20[129]))(?:(\d{3})(\d{3})(\d{4}))$(*MARK:1)|(?=(?:2))(?:(\d{4})(\d{2})(\d{4}))$(*MARK:2)|(?=(?:[78]))(?:(\d{3})(\d{4})(\d{4,5}))$(*MARK:3)|(?=(?:[78]))(?:(\d{3})(\d{5})(\d{5,6}))$(*MARK:4))/';
 
     protected ?string $nationalPrefixForParsing = '0';
     protected ?string $internationalPrefix = '009';

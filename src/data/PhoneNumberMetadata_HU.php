@@ -60,7 +60,7 @@ class PhoneNumberMetadata_HU extends PhoneMetadata
         '/^(?=(?:[235-7]\d{8}|[1-9]\d{7})$)(?:(?:(?:[48]0\d|680[29])\d{5})$(*MARK:3)|(?:21\d{7})$(*MARK:6)|(?:38\d{7})$(*MARK:9)|(?:(?:[257]0|3[01])\d{7})$(*MARK:1))/',
     ];
 
-    protected const NUMBER_FORMAT_CHOICE = '/^(?:(?=(?:1))(?:(\d)(\d{3})(\d{4}))$(*MARK:0)|(?=(?:[27][2-9]|3[2-7]|4[24-9]|5[2-79]|6|8[2-57-9]|9[2-69]))(?:(\d{2})(\d{3})(\d{3}))$(*MARK:1)|(?=(?:[2-9]))(?:(\d{2})(\d{3})(\d{3,4}))$(*MARK:2))/';
+    protected const NUMBER_FORMAT_CHOICE = '/^(?|(?=(?:1))(?:(\d)(\d{3})(\d{4}))$(*MARK:0)|(?=(?:[27][2-9]|3[2-7]|4[24-9]|5[2-79]|6|8[2-57-9]|9[2-69]))(?:(\d{2})(\d{3})(\d{3}))$(*MARK:1)|(?=(?:[2-9]))(?:(\d{2})(\d{3})(\d{3,4}))$(*MARK:2))/';
 
     protected ?string $nationalPrefixForParsing = '06';
     protected ?string $internationalPrefix = '00';

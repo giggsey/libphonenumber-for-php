@@ -55,7 +55,7 @@ class PhoneNumberMetadata_CU extends PhoneMetadata
         10 => '/^(?=(?:(?:[2-7]|8\d\d)\d{7}|[2-47]\d{6}|[34]\d{5})$)(?:(?:800\d{7})$(*MARK:3)|(?:807\d{7})$(*MARK:5)|(?:(?:3[23]|4[89])\d{4,6}|(?:31|4[36]|8(?:0[25]|78)\d)\d{6}|(?:2[1-4]|4[1257]|7\d)\d{5,6})$(*MARK:0))/',
     ];
 
-    protected const NUMBER_FORMAT_CHOICE = '/^(?:(?=(?:2[1-4]|[34]))(?:(\d{2})(\d{4,6}))$(*MARK:0)|(?=(?:7))(?:(\d)(\d{6,7}))$(*MARK:1)|(?=(?:[56]))(?:(\d)(\d{7}))$(*MARK:2)|(?=(?:8))(?:(\d{3})(\d{7}))$(*MARK:3))/';
+    protected const NUMBER_FORMAT_CHOICE = '/^(?|(?=(?:2[1-4]|[34]))(?:(\d{2})(\d{4,6}))$(*MARK:0)|(?=(?:7))(?:(\d)(\d{6,7}))$(*MARK:1)|(?=(?:[56]))(?:(\d)(\d{7}))$(*MARK:2)|(?=(?:8))(?:(\d{3})(\d{7}))$(*MARK:3))/';
 
     protected ?string $nationalPrefixForParsing = '0';
     protected ?string $internationalPrefix = '119';

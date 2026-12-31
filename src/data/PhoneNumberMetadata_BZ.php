@@ -50,7 +50,7 @@ class PhoneNumberMetadata_BZ extends PhoneMetadata
         11 => '/^(?=(?:(?:0800\d|[2-8])\d{6})$)(?:(?:0800\d{7})$(*MARK:3))/',
     ];
 
-    protected const NUMBER_FORMAT_CHOICE = '/^(?:(?=(?:[2-8]))(?:(\d{3})(\d{4}))$(*MARK:0)|(?=(?:0))(?:(\d)(\d{3})(\d{4})(\d{3}))$(*MARK:1))/';
+    protected const NUMBER_FORMAT_CHOICE = '/^(?|(?=(?:[2-8]))(?:(\d{3})(\d{4}))$(*MARK:0)|(?=(?:0))(?:(\d)(\d{3})(\d{4})(\d{3}))$(*MARK:1))/';
 
     protected ?string $internationalPrefix = '00';
 }

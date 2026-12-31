@@ -44,7 +44,7 @@ class PhoneNumberMetadata_FJ extends PhoneMetadata
         11 => '/^(?=(?:45\d{5}|(?:0800\d|[235-9])\d{6})$)(?:(?:0800\d{7})$(*MARK:3))/',
     ];
 
-    protected const NUMBER_FORMAT_CHOICE = '/^(?:(?=(?:[235-9]|45))(?:(\d{3})(\d{4}))$(*MARK:0)|(?=(?:0))(?:(\d{4})(\d{3})(\d{4}))$(*MARK:1))/';
+    protected const NUMBER_FORMAT_CHOICE = '/^(?|(?=(?:[235-9]|45))(?:(\d{3})(\d{4}))$(*MARK:0)|(?=(?:0))(?:(\d{4})(\d{3})(\d{4}))$(*MARK:1))/';
 
     protected ?string $internationalPrefix = '0(?:0|52)';
     protected ?string $preferredInternationalPrefix = '00';

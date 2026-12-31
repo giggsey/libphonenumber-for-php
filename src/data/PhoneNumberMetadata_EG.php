@@ -54,7 +54,7 @@ class PhoneNumberMetadata_EG extends PhoneMetadata
         '/^(?=(?:[189]\d{8,9}|[24-6]\d{8}|[135]\d{7})$)(?:(?:900\d{7})$(*MARK:4)|(?:800\d{7})$(*MARK:3)|(?:1[0-25]\d{8})$(*MARK:1))/',
     ];
 
-    protected const NUMBER_FORMAT_CHOICE = '/^(?:(?=(?:[23]))(?:(\d)(\d{7,8}))$(*MARK:0)|(?=(?:1[35]|[4-6]|8[2468]|9[235-7]))(?:(\d{2})(\d{6,7}))$(*MARK:1)|(?=(?:[89]))(?:(\d{3})(\d{3})(\d{4}))$(*MARK:2)|(?=(?:1))(?:(\d{2})(\d{8}))$(*MARK:3))/';
+    protected const NUMBER_FORMAT_CHOICE = '/^(?|(?=(?:[23]))(?:(\d)(\d{7,8}))$(*MARK:0)|(?=(?:1[35]|[4-6]|8[2468]|9[235-7]))(?:(\d{2})(\d{6,7}))$(*MARK:1)|(?=(?:[89]))(?:(\d{3})(\d{3})(\d{4}))$(*MARK:2)|(?=(?:1))(?:(\d{2})(\d{8}))$(*MARK:3))/';
 
     protected ?string $nationalPrefixForParsing = '0';
     protected ?string $internationalPrefix = '00';

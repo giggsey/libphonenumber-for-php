@@ -534,8 +534,10 @@ class PhoneMetadataBuilder extends PhoneMetadata
         }
 
         // The flags for Unicode and for ignoring case would not change the result, as in
-        // combineNumberTypePatterns().
-        return $alternatives === [] ? null : '/^(?:' . implode('|', $alternatives) . ')/';
+        // combineNumberTypePatterns(). The formats are alternatives of a group that numbers the
+        // capturing groups of each one from 1 again. A search then returns only the groups of the
+        // format it found, and not an empty one for every group of the formats before it.
+        return $alternatives === [] ? null : '/^(?|' . implode('|', $alternatives) . ')/';
     }
 
     /**

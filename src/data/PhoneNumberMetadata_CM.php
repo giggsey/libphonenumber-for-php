@@ -44,7 +44,7 @@ class PhoneNumberMetadata_CM extends PhoneMetadata
         '/^(?=(?:[26]\d{8}|88\d{6,7})$)(?:(?:88\d{6,7})$(*MARK:3)|(?=(?:2(?:22|33)\d{6})$)(?:(?:24[23]|6(?:[25-9]\d|4[0-2]))\d{6})$(*MARK:2)|(?:2(?:22|33)\d{6})$(*MARK:0)|(?:(?:24[23]|6(?:[25-9]\d|4[0-2]))\d{6})$(*MARK:1))/',
     ];
 
-    protected const NUMBER_FORMAT_CHOICE = '/^(?:(?=(?:88))(?:(\d{2})(\d{2})(\d{2})(\d{2}))$(*MARK:0)|(?=(?:[26]|88))(?:(\d)(\d{2})(\d{2})(\d{2})(\d{2}))$(*MARK:1))/';
+    protected const NUMBER_FORMAT_CHOICE = '/^(?|(?=(?:88))(?:(\d{2})(\d{2})(\d{2})(\d{2}))$(*MARK:0)|(?=(?:[26]|88))(?:(\d)(\d{2})(\d{2})(\d{2})(\d{2}))$(*MARK:1))/';
 
     protected ?string $internationalPrefix = '00';
     protected bool $mobileNumberPortableRegion = true;

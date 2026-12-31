@@ -43,7 +43,7 @@ class PhoneNumberMetadata_NF extends PhoneMetadata
         6 => '/^(?=(?:[13]\d{5})$)(?:(?=(?:(?:1(?:06|17|28|39)|3[0-2]\d)\d{3})$)(?:(?:14|3[58])\d{4})$(*MARK:2)|(?:(?:1(?:06|17|28|39)|3[0-2]\d)\d{3})$(*MARK:0)|(?:(?:14|3[58])\d{4})$(*MARK:1))/',
     ];
 
-    protected const NUMBER_FORMAT_CHOICE = '/^(?:(?=(?:1[0-3]))(?:(\d{2})(\d{4}))$(*MARK:0)|(?=(?:[13]))(?:(\d)(\d{5}))$(*MARK:1))/';
+    protected const NUMBER_FORMAT_CHOICE = '/^(?|(?=(?:1[0-3]))(?:(\d{2})(\d{4}))$(*MARK:0)|(?=(?:[13]))(?:(\d)(\d{5}))$(*MARK:1))/';
 
     protected ?string $nationalPrefixForParsing = '([0-258]\d{4})$';
     protected ?string $internationalPrefix = '00';

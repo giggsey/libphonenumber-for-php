@@ -59,7 +59,7 @@ class PhoneNumberMetadata_MU extends PhoneMetadata
         10 => '/^(?=(?:(?:[57]|8\d\d)\d{7}|[2-468]\d{6})$)(?:(?:802\d{7}|80[0-2]\d{4})$(*MARK:3))/',
     ];
 
-    protected const NUMBER_FORMAT_CHOICE = '/^(?:(?=(?:[2-46]|8[013]))(?:(\d{3})(\d{4}))$(*MARK:0)|(?=(?:[57]))(?:(\d{4})(\d{4}))$(*MARK:1)|(?=(?:8))(?:(\d{5})(\d{5}))$(*MARK:2))/';
+    protected const NUMBER_FORMAT_CHOICE = '/^(?|(?=(?:[2-46]|8[013]))(?:(\d{3})(\d{4}))$(*MARK:0)|(?=(?:[57]))(?:(\d{4})(\d{4}))$(*MARK:1)|(?=(?:8))(?:(\d{5})(\d{5}))$(*MARK:2))/';
 
     protected ?string $internationalPrefix = '0(?:0|[24-7]0|3[03])';
     protected ?string $preferredInternationalPrefix = '020';

@@ -39,7 +39,7 @@ class PhoneNumberMetadata_SB extends PhoneMetadata
         7 => '/^(?=(?:[6-9]\d{6}|[1-6]\d{4})$)(?:(?:(?:48|99[0-8]\d)\d{3}|(?:6[89]|7[1-9]|8[4-9]|9[0-8])\d{5})$(*MARK:1))/',
     ];
 
-    protected const NUMBER_FORMAT_CHOICE = '/^(?:(?=(?:6[89]|7|8[4-9]|9(?:[0-8]|9[0-8])))(?:(\d{2})(\d{5}))$(*MARK:0))/';
+    protected const NUMBER_FORMAT_CHOICE = '/^(?|(?=(?:6[89]|7|8[4-9]|9(?:[0-8]|9[0-8])))(?:(\d{2})(\d{5}))$(*MARK:0))/';
 
     protected ?string $internationalPrefix = '0[01]';
 }

@@ -60,7 +60,7 @@ class PhoneNumberMetadata_AE extends PhoneMetadata
         '/^(?=(?:(?:[4-7]\d|9[0-689])\d{7}|800\d{2,9}|[2-4679]\d{7})$)(?:(?:400\d{6}|800\d{2,9})$(*MARK:3))/',
     ];
 
-    protected const NUMBER_FORMAT_CHOICE = '/^(?:(?=(?:60|8))(?:(\d{3})(\d{2,9}))$(*MARK:0)|(?=(?:[236]|[479][2-8]))(?:(\d)(\d{3})(\d{4}))$(*MARK:1)|(?=(?:[479]))(?:(\d{3})(\d)(\d{5}))$(*MARK:2)|(?=(?:5))(?:(\d{2})(\d{3})(\d{4}))$(*MARK:3))/';
+    protected const NUMBER_FORMAT_CHOICE = '/^(?|(?=(?:60|8))(?:(\d{3})(\d{2,9}))$(*MARK:0)|(?=(?:[236]|[479][2-8]))(?:(\d)(\d{3})(\d{4}))$(*MARK:1)|(?=(?:[479]))(?:(\d{3})(\d)(\d{5}))$(*MARK:2)|(?=(?:5))(?:(\d{2})(\d{3})(\d{4}))$(*MARK:3))/';
 
     protected ?string $nationalPrefixForParsing = '0';
     protected ?string $internationalPrefix = '00';

@@ -53,7 +53,7 @@ class PhoneNumberMetadata_JO extends PhoneMetadata
         '/^(?=(?:(?:(?:[2689]|7\d)\d|32|427|53)\d{6})$)(?:(?:70\d{7})$(*MARK:7)|(?:74(?:66|77)\d{5})$(*MARK:8)|(?:(?:427|7(?:11|[29]\d|[78][0-25-9]))\d{6})$(*MARK:1))/',
     ];
 
-    protected const NUMBER_FORMAT_CHOICE = '/^(?:(?=(?:[2356]|87))(?:(\d)(\d{3})(\d{4}))$(*MARK:0)|(?=(?:[89]))(?:(\d{3})(\d{5,6}))$(*MARK:1)|(?=(?:70))(?:(\d{2})(\d{7}))$(*MARK:2)|(?=(?:[47]))(?:(\d)(\d{4})(\d{4}))$(*MARK:3))/';
+    protected const NUMBER_FORMAT_CHOICE = '/^(?|(?=(?:[2356]|87))(?:(\d)(\d{3})(\d{4}))$(*MARK:0)|(?=(?:[89]))(?:(\d{3})(\d{5,6}))$(*MARK:1)|(?=(?:70))(?:(\d{2})(\d{7}))$(*MARK:2)|(?=(?:[47]))(?:(\d)(\d{4})(\d{4}))$(*MARK:3))/';
 
     protected ?string $nationalPrefixForParsing = '0';
     protected ?string $internationalPrefix = '00';

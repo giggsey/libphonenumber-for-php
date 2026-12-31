@@ -52,7 +52,7 @@ class PhoneNumberMetadata_SV extends PhoneMetadata
         11 => '/^(?=(?:[25-7]\d{7}|(?:80\d|900)\d{4}(?:\d{4})?)$)(?:(?:900\d{4}(?:\d{4})?)$(*MARK:4)|(?:800\d{8}|80[01]\d{4})$(*MARK:3))/',
     ];
 
-    protected const NUMBER_FORMAT_CHOICE = '/^(?:(?=(?:[89]))(?:(\d{3})(\d{4}))$(*MARK:0)|(?=(?:[25-7]))(?:(\d{4})(\d{4}))$(*MARK:1)|(?=(?:[89]))(?:(\d{3})(\d{4})(\d{4}))$(*MARK:2))/';
+    protected const NUMBER_FORMAT_CHOICE = '/^(?|(?=(?:[89]))(?:(\d{3})(\d{4}))$(*MARK:0)|(?=(?:[25-7]))(?:(\d{4})(\d{4}))$(*MARK:1)|(?=(?:[89]))(?:(\d{3})(\d{4})(\d{4}))$(*MARK:2))/';
 
     protected ?string $internationalPrefix = '00';
 }

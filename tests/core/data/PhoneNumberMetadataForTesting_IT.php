@@ -48,7 +48,7 @@ class PhoneNumberMetadataForTesting_IT extends PhoneMetadata
         11 => '/^(?=(?:[0389]\d{5,10})$)(?:(?:0\d{9,10})$(*MARK:0))/',
     ];
 
-    protected const NUMBER_FORMAT_CHOICE = '/^(?:(?=(?:0[26]))(?:(\d{2})(\d{4})(\d{4}))$(*MARK:0)|(?=(?:0[13-57-9]))(?:(\d{3})(\d{4})(\d{3,4}))$(*MARK:1)|(?=(?:3))(?:(\d{3})(\d{3})(\d{3,4}))$(*MARK:2)|(?=(?:8))(?:(\d{3})(\d{3,6}))$(*MARK:3))/';
+    protected const NUMBER_FORMAT_CHOICE = '/^(?|(?=(?:0[26]))(?:(\d{2})(\d{4})(\d{4}))$(*MARK:0)|(?=(?:0[13-57-9]))(?:(\d{3})(\d{4})(\d{3,4}))$(*MARK:1)|(?=(?:3))(?:(\d{3})(\d{3})(\d{3,4}))$(*MARK:2)|(?=(?:8))(?:(\d{3})(\d{3,6}))$(*MARK:3))/';
 
     protected ?string $internationalPrefix = '00';
 }

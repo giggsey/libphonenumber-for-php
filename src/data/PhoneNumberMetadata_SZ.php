@@ -44,7 +44,7 @@ class PhoneNumberMetadata_SZ extends PhoneMetadata
         '/^(?=(?:0800\d{4}|(?:[237]\d|900)\d{6})$)(?:(?:900\d{6})$(*MARK:4))/',
     ];
 
-    protected const NUMBER_FORMAT_CHOICE = '/^(?:(?=(?:[0237]))(?:(\d{4})(\d{4}))$(*MARK:0)|(?=(?:9))(?:(\d{5})(\d{4}))$(*MARK:1))/';
+    protected const NUMBER_FORMAT_CHOICE = '/^(?|(?=(?:[0237]))(?:(\d{4})(\d{4}))$(*MARK:0)|(?=(?:9))(?:(\d{5})(\d{4}))$(*MARK:1))/';
 
     protected ?string $internationalPrefix = '00';
 }

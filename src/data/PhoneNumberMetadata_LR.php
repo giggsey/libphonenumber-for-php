@@ -54,7 +54,7 @@ class PhoneNumberMetadata_LR extends PhoneMetadata
         '/^(?=(?:(?:[2457]\d|33|88)\d{7}|(?:2\d|[4-6])\d{6})$)(?:(?:332(?:02|[34]\d)\d{4})$(*MARK:4)|(?:(?:(?:(?:22|33)0|555|7(?:6[01]|7\d)|88\d)\d|4(?:240|[67]))\d{5}|[56]\d{6})$(*MARK:1))/',
     ];
 
-    protected const NUMBER_FORMAT_CHOICE = '/^(?:(?=(?:4[67]|[56]))(?:(\d)(\d{3})(\d{3}))$(*MARK:0)|(?=(?:2))(?:(\d{2})(\d{3})(\d{3}))$(*MARK:1)|(?=(?:[2-578]))(?:(\d{2})(\d{3})(\d{4}))$(*MARK:2))/';
+    protected const NUMBER_FORMAT_CHOICE = '/^(?|(?=(?:4[67]|[56]))(?:(\d)(\d{3})(\d{3}))$(*MARK:0)|(?=(?:2))(?:(\d{2})(\d{3})(\d{3}))$(*MARK:1)|(?=(?:[2-578]))(?:(\d{2})(\d{3})(\d{4}))$(*MARK:2))/';
 
     protected ?string $nationalPrefixForParsing = '0';
     protected ?string $internationalPrefix = '00';

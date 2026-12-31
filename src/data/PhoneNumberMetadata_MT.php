@@ -38,7 +38,7 @@ class PhoneNumberMetadata_MT extends PhoneMetadata
         8 => '/^(?=(?:3550\d{4}|(?:[2579]\d\d|800)\d{5})$)(?:(?:5(?:0(?:0(?:37|43)|(?:6\d|70|9[0168])\d)|[12]\d0[1-5])\d{3})$(*MARK:4)|(?:800(?:02|[3467]\d)\d{3})$(*MARK:3)|(?:3550\d{4})$(*MARK:6)|(?:7117\d{4})$(*MARK:8)|(?:501\d{5})$(*MARK:9)|(?=(?:20(?:3[1-4]|6[059])\d{4}|2(?:0[19]|[1-357]\d|60)\d{5})$)(?:(?:7(?:210|[79]\d\d)|9(?:[29]\d\d|69[67]|8(?:1[1-3]|89|97)))\d{4})$(*MARK:2)|(?:20(?:3[1-4]|6[059])\d{4}|2(?:0[19]|[1-357]\d|60)\d{5})$(*MARK:0)|(?:(?:7(?:210|[79]\d\d)|9(?:[29]\d\d|69[67]|8(?:1[1-3]|89|97)))\d{4})$(*MARK:1))/',
     ];
 
-    protected const NUMBER_FORMAT_CHOICE = '/^(?:(?=(?:[2357-9]))(?:(\d{4})(\d{4}))$(*MARK:0))/';
+    protected const NUMBER_FORMAT_CHOICE = '/^(?|(?=(?:[2357-9]))(?:(\d{4})(\d{4}))$(*MARK:0))/';
 
     protected ?string $internationalPrefix = '00';
     protected bool $mobileNumberPortableRegion = true;

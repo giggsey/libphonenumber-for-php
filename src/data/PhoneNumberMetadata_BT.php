@@ -50,8 +50,8 @@ class PhoneNumberMetadata_BT extends PhoneMetadata
         '/^(?=(?:[178]\d{7}|[2-8]\d{6})$)(?:(?:(?:1[67]|[78]7)\d{6})$(*MARK:1))/',
     ];
 
-    protected const NUMBER_FORMAT_CHOICE = '/^(?:(?=(?:[2-7]))(?:(\d{3})(\d{3}))$(*MARK:0)|(?=(?:[2-6]|7[246]|8[2-4]))(?:(\d)(\d{3})(\d{3}))$(*MARK:1)|(?=(?:1[67]|[78]))(?:(\d{2})(\d{2})(\d{2})(\d{2}))$(*MARK:2))/';
-    protected const INTL_NUMBER_FORMAT_CHOICE = '/^(?:(?=(?:[2-6]|7[246]|8[2-4]))(?:(\d)(\d{3})(\d{3}))$(*MARK:0)|(?=(?:1[67]|[78]))(?:(\d{2})(\d{2})(\d{2})(\d{2}))$(*MARK:1))/';
+    protected const NUMBER_FORMAT_CHOICE = '/^(?|(?=(?:[2-7]))(?:(\d{3})(\d{3}))$(*MARK:0)|(?=(?:[2-6]|7[246]|8[2-4]))(?:(\d)(\d{3})(\d{3}))$(*MARK:1)|(?=(?:1[67]|[78]))(?:(\d{2})(\d{2})(\d{2})(\d{2}))$(*MARK:2))/';
+    protected const INTL_NUMBER_FORMAT_CHOICE = '/^(?|(?=(?:[2-6]|7[246]|8[2-4]))(?:(\d)(\d{3})(\d{3}))$(*MARK:0)|(?=(?:1[67]|[78]))(?:(\d{2})(\d{2})(\d{2})(\d{2}))$(*MARK:1))/';
 
     protected ?string $internationalPrefix = '00';
 }

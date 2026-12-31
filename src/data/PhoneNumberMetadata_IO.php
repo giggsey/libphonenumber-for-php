@@ -38,7 +38,7 @@ class PhoneNumberMetadata_IO extends PhoneMetadata
         7 => '/^(?=(?:3\d{6})$)(?:(?=(?:37\d{5})$)(?:38\d{5})$(*MARK:2)|(?:37\d{5})$(*MARK:0)|(?:38\d{5})$(*MARK:1))/',
     ];
 
-    protected const NUMBER_FORMAT_CHOICE = '/^(?:(?=(?:3))(?:(\d{3})(\d{4}))$(*MARK:0))/';
+    protected const NUMBER_FORMAT_CHOICE = '/^(?|(?=(?:3))(?:(\d{3})(\d{4}))$(*MARK:0))/';
 
     protected ?string $internationalPrefix = '00';
 }
