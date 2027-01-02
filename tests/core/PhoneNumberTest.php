@@ -125,6 +125,23 @@ class PhoneNumberTest extends TestCase
         self::assertEquals($numberA, $numberB);
     }
 
+    public function testToStringWithItalianLeadingZero(): void
+    {
+        $number = new PhoneNumber();
+        $number->setCountryCode(39)->setNationalNumber('212345678')->setItalianLeadingZero(true);
+
+        self::assertSame('Country Code: 39 National Number: 212345678 Leading Zero(s): true', (string) $number);
+    }
+
+    public function testToStringWithItalianLeadingZeroSetToFalse(): void
+    {
+        $number = new PhoneNumber();
+        $number->setCountryCode(1)->setNationalNumber('6502530000')->setItalianLeadingZero(false);
+
+        // As in Java, the leading zero is only mentioned when the number has one.
+        self::assertSame('Country Code: 1 National Number: 6502530000', (string) $number);
+    }
+
     public function testUnserialize(): void
     {
         $numberA = new PhoneNumber();
