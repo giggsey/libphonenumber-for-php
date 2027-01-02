@@ -342,7 +342,7 @@ class PhoneNumber implements Serializable
     {
         $outputString = 'Country Code: ' . $this->countryCode;
         $outputString .= ' National Number: ' . $this->nationalNumber;
-        if ($this->hasItalianLeadingZero()) {
+        if ($this->hasItalianLeadingZero() && $this->isItalianLeadingZero()) {
             $outputString .= ' Leading Zero(s): true';
         }
         if ($this->hasNumberOfLeadingZeros()) {
